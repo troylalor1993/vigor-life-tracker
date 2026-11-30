@@ -2,9 +2,11 @@
  margin:3px 0 16px;padding:15px;border:1px solid var(--border-strong);border-radius:21px;
  background:var(--panel);color:var(--text-primary);
 }
-.vah-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vah-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .vah-heading h2{margin:0}
-.vah-count{flex:none;font-size:12px;color:var(--accent-soft)}
+.vah-date{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.vah-day-toggle{min-height:44px;font-size:12px}
+.vah-count{margin:6px 0 10px;font-size:12px;color:var(--accent-soft)}
 .vah-track{list-style:none;margin:0;padding:0}
 .vah-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
 .vah-card h3{font-size:14px;line-height:1.35;margin:0;overflow-wrap:anywhere}

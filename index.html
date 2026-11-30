@@ -2227,10 +2227,13 @@ window.vigorCloudBridge={
   render();renderDaily();return effort==='full'?'Workout recorded.':'Short version recorded.';
  },
  setJourneyArchived:({index,archived})=>setHabitArchived(index,!!archived),
- recordJourneyHabit:(index,mode)=>{
+ recordJourneyHabit:(index,mode,date)=>{
   if(!Number.isInteger(index)||index<0||index>=state.habitLabels.length||!isHabitActive(index)||!['full','minimum'].includes(mode))
     throw Error('Choose a valid habit and effort.');
-  return toggleHabitEffort(index,iso(new Date()),mode);
+  const currentDay=iso(new Date());
+  const day=date??currentDay;
+  if(day!==currentDay&&day!==plus(currentDay,-1))throw Error('Choose Today or Yesterday.');
+  return toggleHabitEffort(index,day,mode);
  },
  addJourneyHabit:({name,cue,minimum,identity,kind,plan})=>{
   const label=String(name??'').trim(),prompt=String(cue??'').trim(),
