@@ -1733,21 +1733,27 @@ function renderTodayTraining(){
    activity.id===standardId||[label,name].some(value=>value.toLowerCase()===String(activity.name).trim().toLowerCase())
   ).map(activity=>activity.id);
   const recordId='daily-training-'+date+'-'+routine;
-  const entries=state.completions.filter(entry=>entry.date===date&&
-   (entry.routine===routine||matchingIds.includes(entry.activityId)));
+  const matches=entry=>entry.date===date&&(entry.routine===routine||matchingIds.includes(entry.activityId));
+  const entries=state.completions.filter(matches);
   const owned=entries.some(entry=>entry.id===recordId);
-  const {row,button}=todayTrainingRow(label,entries.length>0,owned,note);
-  button.onclick=()=>{
+  const full=entries.length>0;
+  const minimum=!full&&state.discipline.workoutMinimums.some(matches);
+  const {row,doneButton,smallButton}=todayTrainingRow(label,full,minimum,note);
+  doneButton.disabled=full&&!owned;
+  smallButton.disabled=entries.some(entry=>entry.id!==recordId);
+  const recordEffort=mode=>{
    if(date!==iso(new Date())){renderTodayTraining();return}
    const {activities,completions}=state;
    const minimums=state.discipline.workoutMinimums;
-   if(owned){
-    state.completions=completions.filter(entry=>entry.id!==recordId);
-   }else{
+   const undo=mode==='full'?owned:minimum;
+   state.completions=completions.filter(entry=>entry.id!==recordId);
+   state.discipline.workoutMinimums=minimums.filter(entry=>!matches(entry));
+   if(!undo){
     const activityId=matchingIds[0]||standardId;
     if(!matchingIds.length)state.activities=[...activities,{id:activityId,name,target:1}];
-    state.completions=[...completions,{id:recordId,activityId,date,routine}];
-    state.discipline.workoutMinimums=minimums.filter(entry=>entry.date!==date||!matchingIds.includes(entry.activityId));
+    const record={id:recordId,activityId,date,routine};
+    if(mode==='full')state.completions.push(record);
+    else state.discipline.workoutMinimums.push({...record,id:'minimum-'+recordId});
    }
    if(!save()){
     Object.assign(state,{activities,completions});
@@ -1755,8 +1761,11 @@ function renderTodayTraining(){
     return;
    }
    render();
-   $('todayTrainingStatus').textContent=owned?'Completion removed.':label+' recorded.';
+   $('todayTrainingStatus').textContent=undo?'Training check-off undone.':
+    mode==='full'?label+' recorded.':'Small step recorded for '+label+'.';
   };
+  doneButton.onclick=()=>recordEffort('full');
+  smallButton.onclick=()=>recordEffort('minimum');
   tasks.append(row);
  }
  if(plan.minutes)tasks.append(todayZone2Task(date,plan.minutes));
@@ -1765,18 +1774,23 @@ function renderTodayTraining(){
  if(!plan.workouts.length&&!plan.minutes)tasks.append(element('p',hasPlan?'Rest day. No workouts planned.':'Add your workouts to see what to do each day.','subtle today-training-empty'));
 }
 
-function todayTrainingRow(label,done,canUndo,note){
+function todayTrainingRow(label,done,minimum,note){
  const row=element('div',undefined,'today-training-task');
  const labelGroup=element('div');
  labelGroup.append(element('strong',label));
  if(note)labelGroup.append(element('small',note,'today-training-note'));
- const button=element('button',done?'✓ Done':'Mark done','secondary today-training-toggle');
- button.type='button';
- button.setAttribute('aria-label',(canUndo?'Undo ':done?'Completed ':'Complete ')+label);
- button.setAttribute('aria-pressed',String(done));
- button.disabled=done&&!canUndo;
- row.append(labelGroup,button);
- return {row,button};
+ const actions=element('div',undefined,'today-training-actions');
+ const makeButton=(text,pressed)=>{
+  const button=element('button',pressed?'✓ '+text:text,'secondary today-training-toggle');
+  button.type='button';
+  button.setAttribute('aria-label',text+' for '+label);
+  if(pressed!==null)button.setAttribute('aria-pressed',String(pressed));
+  return button;
+ };
+ const doneButton=makeButton('Done',done),smallButton=makeButton('Small step',minimum);
+ actions.append(doneButton,smallButton);
+ row.append(labelGroup,actions);
+ return {row,doneButton,smallButton};
 }
 
 function todayZone2Task(date,target){
@@ -1787,28 +1801,35 @@ function todayZone2Task(date,target){
  const quickLog=logs.find(entry=>entry.id===recordId);
  const canUndo=done&&!!quickLog;
  const task=element('div',undefined,'today-training-zone2');
- const {row,button}=todayTrainingRow('Zone 2',done,canUndo,minutes+' / '+target+' min logged');
- button.onclick=()=>{
+ const {row,doneButton,smallButton}=todayTrainingRow('Zone 2',done,null,minutes+' / '+target+' min logged');
+ doneButton.disabled=done&&!canUndo;
+ doneButton.onclick=()=>{
   if(date!==iso(new Date())){renderTodayTraining();return}
   const saved=canUndo?removeZoneLog(recordId):logZoneMinutes(date,target-minutes,recordId);
   if(saved)$('todayTrainingStatus').textContent=canUndo?'Zone 2 check-off undone.':'Zone 2 completed.';
  };
- const details=element('details',undefined,'today-training-custom');
- details.append(element('summary','Log custom minutes'));
  const form=element('form',undefined,'zone-form');
+ form.id='todayTrainingZoneMinutes';
+ form.hidden=true;
  const label=element('label','Minutes completed');
  const input=element('input');
  input.type='number';input.inputMode='numeric';input.min='1';input.max='600';input.step='1';input.required=true;
  label.append(input);
  const add=element('button','Log minutes','secondary tiny');
  form.append(label,add);
+ smallButton.setAttribute('aria-controls',form.id);
+ smallButton.setAttribute('aria-expanded','false');
+ smallButton.onclick=()=>{
+  form.hidden=!form.hidden;
+  smallButton.setAttribute('aria-expanded',String(!form.hidden));
+  if(!form.hidden)input.focus();
+ };
  form.onsubmit=event=>{
   event.preventDefault();
   if(date!==iso(new Date())){renderTodayTraining();return}
   if(logZoneMinutes(date,Number(input.value)))$('todayTrainingStatus').textContent='Zone 2 minutes recorded.';
  };
- details.append(form);
- task.append(row,details);
+ task.append(row,form);
  return task;
 }
 

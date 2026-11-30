@@ -34,14 +34,14 @@ main{max-width:1040px}
 }
 .today-training-task strong{display:block;line-height:1.35;overflow-wrap:anywhere}
 .today-training-note{display:block;margin-top:4px;color:var(--muted)}
-.today-training-toggle{min-width:92px;min-height:44px;white-space:nowrap}
+.today-training-actions{display:flex;gap:5px}
+.today-training-toggle{min-height:44px;padding:6px 8px;font-size:12px;white-space:nowrap}
 .today-training-toggle[aria-pressed="true"]{
- color:var(--accent-soft);border-color:var(--accent);
+ background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);
 }
 #todayTrainingTasks>*+*{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.today-training-custom{margin-top:6px}
-.today-training-custom summary{width:fit-content;padding:5px 0;color:var(--accent-soft);font-size:13px;cursor:pointer}
-.today-training-custom .zone-form{margin-top:6px}
+.today-training-zone2 .zone-form{margin-top:6px}
+.today-training-zone2 .zone-form[hidden]{display:none}
 #todayTrainingStatus{margin:8px 0 0}
 #todayTrainingStatus:empty{margin:0}
 .today-training-empty{margin:0}
