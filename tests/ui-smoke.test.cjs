@@ -85,8 +85,34 @@ async function main(){
        'Tapping selected minimum again can undo the action');
      assert.equal(await page.locator('#vigorHabitsTrack .vah-card').count(),activeHabits,
        'Every active habit remains available after completion or undo');
+     const habits=page.locator('#vigorAllHabits');
+     const habitDate=habits.locator('time');
+     const dates=await page.evaluate(()=>{
+       const now=new Date(),yesterday=new Date(now);
+       yesterday.setDate(yesterday.getDate()-1);
+       const key=day=>[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
+       return {today:key(now),yesterday:key(yesterday)};
+     });
+     assert.equal(await habitDate.getAttribute('datetime'),dates.today,'Today displays the current local date');
+     await habits.getByRole('button',{name:'Yesterday',exact:true}).click();
+     assert.equal(await habitDate.getAttribute('datetime'),dates.yesterday,'Yesterday displays the previous local date');
+     assert.equal(await page.getByRole('button',{name:'Complete Mobility circuit'}).isVisible(),true,
+       'The habit date toggle leaves today’s workout visible');
+     await finished.locator('[data-mode="full"]').click();
+     assert.equal(await finished.locator('[data-mode="full"]').getAttribute('aria-pressed'),'true',
+       'Yesterday’s checklist shows the correction');
+     await habits.getByRole('button',{name:'Back to Today'}).click();
+     assert.equal(await habitDate.getAttribute('datetime'),dates.today,'Back to Today restores the current date');
+     assert.equal(await finished.locator('[data-mode="full"]').getAttribute('aria-pressed'),'false',
+       'Yesterday’s correction leaves today’s record unchanged');
      await page.locator('#vigorNav [data-vigor-route="journey"]').click();
      assert.equal(await page.locator('#vigorJourneyScreen').isVisible(),true,'Dedicated Journey view visible');
+     await page.locator('#habitHistoryTools > summary').click();
+     await page.locator('#dailyDate').fill(dates.yesterday);
+     assert.equal(await page.locator(`#habitGrid [data-habit-index="${firstIndex}"]`).getByRole('button',{name:'Done'}).getAttribute('aria-pressed'),'true',
+       'The correction appears in the shared habit history');
+     await page.locator('#dailyDate').fill(dates.today);
+     await page.locator('#habitHistoryTools > summary').click();
      assert.equal(await page.locator('#globalSaveStatus').isVisible(),false,'duplicate legacy save text hidden');
      assert.equal(await page.locator('#vigorSyncBadge').isVisible(),true,'single trustworthy save badge remains visible');
      assert.equal(await page.locator('.app-header h1').isVisible(),false,'secondary-screen header is compact');

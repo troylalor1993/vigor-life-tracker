@@ -1,7 +1,14 @@
 /* The Today checklist uses the shared habit check-in records. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
- const key=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const dateFormat=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
+ let showingYesterday=false;
+ function selectedDay(){
+  const day=new Date();
+  if(showingYesterday)day.setDate(day.getDate()-1);
+  return day;
+ }
  function todayHabits(data,day){
   const labels=Array.isArray(data.habitLabels)?data.habitLabels:[];
   const full=data.dailyCheckins?.[day]?.habits||[];
@@ -18,22 +25,39 @@
  const anchor=$('neverTwice');
  if(!anchor)return;
  const deck=document.createElement('section');deck.id='vigorAllHabits';deck.className='vigor-all-habits';
- deck.setAttribute('aria-label','Today’s habits');
+ deck.setAttribute('aria-labelledby','vigorHabitsTitle');
  anchor.before(deck);
  const read=()=>{try{return window.vigorCloudBridge?.read?.()}catch{return null}};
  function make(tag,text,cls){
   const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;
  }
+ const heading=make('div','','vah-heading');
+ const title=make('h2','Today’s habits');title.id='vigorHabitsTitle';
+ const date=make('time','','vah-date');
+ const dayLabel=make('div','','vah-day-label');
+ dayLabel.setAttribute('aria-live','polite');dayLabel.append(title,date);
+ const toggle=make('button','Yesterday','secondary vah-day-toggle');
+ toggle.type='button';toggle.setAttribute('aria-controls','vigorHabitsTrack');
+ toggle.onclick=()=>{showingYesterday=!showingYesterday;render()};
+ heading.append(dayLabel,toggle);
+ const counter=make('p','','vah-count');counter.setAttribute('aria-live','polite');
+ const list=make('ul','','vah-track');list.id='vigorHabitsTrack';
+ const feedback=make('p','','vah-feedback');feedback.setAttribute('role','status');
+ const manage=make('button','','secondary vah-manage');
+ manage.type='button';manage.onclick=()=>window.VigorNavigate?.('journey');
+ deck.append(heading,counter,list,manage,feedback);
  function render(){
   const data=read();if(!data||!Array.isArray(data.habitLabels)){deck.hidden=true;return}
-  const items=todayHabits(data,key());
+  const day=selectedDay(),dayKey=key(day),dateLabel=dateFormat.format(day);
+  const items=todayHabits(data,dayKey);
   deck.hidden=false;
-  const heading=make('div','','vah-heading');
-  const counter=make('span',items.filter(item=>item.status==='full').length+' of '+items.length+' done','vah-count');
-  counter.setAttribute('aria-live','polite');
-  heading.append(make('h2','Today’s habits'),counter);
-  const list=make('ul','','vah-track');list.id='vigorHabitsTrack';
-  const feedback=make('p','','vah-feedback');feedback.setAttribute('role','status');
+  title.textContent=showingYesterday?'Yesterday’s habits':'Today’s habits';
+  date.dateTime=dayKey;date.textContent=dateLabel;
+  toggle.textContent=showingYesterday?'Back to Today':'Yesterday';
+  counter.textContent=items.filter(item=>item.status==='full').length+' of '+items.length+' done';
+  manage.textContent=items.length?'Manage habits':'Add a habit';
+  feedback.textContent='';
+  const rows=document.createDocumentFragment();
   for(const item of items){
    const row=make('li','','vah-card');
    row.dataset.habitIndex=String(item.index);row.dataset.status=item.status;
@@ -45,8 +69,9 @@
     button.setAttribute('aria-pressed',String(checked));button.setAttribute('aria-label',label+' for '+item.name);
     if(mode==='minimum')button.title=item.minimum;
     button.onclick=()=>{
+     if(dayKey!==key(selectedDay())){render();return}
      try{
-      if(window.vigorCloudBridge.recordJourneyHabit(item.index,mode))render();
+      if(window.vigorCloudBridge.recordJourneyHabit(item.index,mode,dayKey))render();
      }catch(error){feedback.textContent=String(error?.message||'Could not save this habit.')}
     };
     actions.append(button);
@@ -55,11 +80,9 @@
    label.append(make('h3',item.name));
    const smallStep=data.discipline?.settings?.[item.index]?.minimum;
    if(smallStep)label.append(make('small',smallStep,'vah-step'));
-   row.append(label,actions);list.append(row);
+   row.append(label,actions);rows.append(row);
   }
-  const manage=make('button',items.length?'Manage habits':'Add a habit','secondary vah-manage');
-  manage.type='button';manage.onclick=()=>window.VigorNavigate?.('journey');
-  deck.replaceChildren(heading,list,manage,feedback);
+  list.replaceChildren(rows);
  }
  render();
  window.addEventListener('vigor-local-changed',()=>queueMicrotask(render));
