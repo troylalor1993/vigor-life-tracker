@@ -54,8 +54,8 @@ async function main(){
      await routineDay.selectOption('0');
      assert.equal(await routineActivities.inputValue(),'Mobility circuit','Editing another day keeps the first draft');
      await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
-     assert.equal(await page.getByRole('button',{name:'Complete Mobility circuit'}).isVisible(),true,'Saved activity appears in Today');
-     assert.equal(await page.getByRole('button',{name:'Complete Tempo run'}).count(),0,'Another day has its own activities');
+     assert.equal(await page.getByRole('button',{name:'Done for Mobility circuit'}).isVisible(),true,'Saved activity appears in Today');
+     assert.equal(await page.getByRole('button',{name:'Done for Tempo run'}).count(),0,'Another day has its own activities');
      assert.equal(await page.locator('#vigorStartGuide').isVisible(),true,'First-run guide visible without saved history');
      const activeHabits=await page.evaluate(()=>{
        const state=window.vigorCloudBridge.read();
@@ -96,7 +96,7 @@ async function main(){
      assert.equal(await habitDate.getAttribute('datetime'),dates.today,'Today displays the current local date');
      await habits.getByRole('button',{name:'Yesterday',exact:true}).click();
      assert.equal(await habitDate.getAttribute('datetime'),dates.yesterday,'Yesterday displays the previous local date');
-     assert.equal(await page.getByRole('button',{name:'Complete Mobility circuit'}).isVisible(),true,
+     assert.equal(await page.getByRole('button',{name:'Done for Mobility circuit'}).isVisible(),true,
        'The habit date toggle leaves today’s workout visible');
      await finished.locator('[data-mode="full"]').click();
      assert.equal(await finished.locator('[data-mode="full"]').getAttribute('aria-pressed'),'true',
@@ -219,7 +219,7 @@ async function main(){
      await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
      assert.equal(await page.locator('.fitness-plan-list').getByText('Easy walk',{exact:true}).isVisible(),true,'Saving in Fitness updates the full plan');
      await page.locator('#vigorNav [data-vigor-route="today"]').click();
-     assert.equal(await page.getByRole('button',{name:'Complete Easy walk'}).isVisible(),true,'The same edit updates Today');
+     assert.equal(await page.getByRole('button',{name:'Done for Easy walk'}).isVisible(),true,'The same edit updates Today');
      await page.locator('#vigorNav [data-vigor-route="fitness"]').click();
      // The original collapsed shells must move too, not just their inner nodes.
      assert.equal(await page.locator('#panel-today>details.compact-details').filter({has:page.locator('summary:text-is("Zone 2 minutes")')}).count(),0,'Today has no empty Zone 2 accordion');
@@ -297,16 +297,32 @@ async function main(){
      await page.locator('#vigorSyncBadge').waitFor({state:'visible'});
      assert.equal(await page.locator('#vigorSyncBadge').textContent(),'Saved on this device','signed-out account is not labeled cloud-synced');
      const trainingTasks=page.locator('#todayTrainingTasks');
-     const firstWorkout=trainingTasks.getByRole('button',{name:/^(Complete|Undo) Mobility circuit$/});
-     const zone2Check=trainingTasks.getByRole('button',{name:/^(Complete|Undo) Zone 2$/});
+     const firstWorkout=trainingTasks.getByRole('button',{name:'Done for Mobility circuit'});
+     const zone2Check=trainingTasks.getByRole('button',{name:'Done for Zone 2'});
      assert.equal(await zone2Check.getAttribute('aria-pressed'),'false','Zone 2 starts unchecked');
+     const smallWorkout=trainingTasks.getByRole('button',{name:'Small step for Mobility circuit'});
+     await smallWorkout.click();
+     assert.equal(await smallWorkout.getAttribute('aria-pressed'),'true','Small step is recorded');
+     assert.equal(await firstWorkout.getAttribute('aria-pressed'),'false','Small step does not mark the workout done');
+     const workoutEffort=()=>page.evaluate(()=>{
+       const state=window.vigorCloudBridge.read();
+       return [state.completions.length,state.discipline.workoutMinimums.length];
+     });
+     assert.deepEqual(await workoutEffort(),[0,1],'Small step does not count as a full session');
+     await smallWorkout.click();
+     assert.deepEqual(await workoutEffort(),[0,0],'Small step can be undone');
+     await smallWorkout.click();
+     await firstWorkout.click();
+     assert.deepEqual(await workoutEffort(),[1,0],'Done replaces the small step');
+     await smallWorkout.click();
+     assert.deepEqual(await workoutEffort(),[0,1],'Small step can correct a full check-off');
      await firstWorkout.click();
      assert.equal(await zone2Check.getAttribute('aria-pressed'),'false','Checking off training leaves Zone 2 unchecked');
      await page.locator('#vigorNav [data-vigor-route="fitness"]').click();
      await page.locator('#fitnessWorkoutHistory > summary').click();
      assert.equal(await page.locator('#fitnessWorkoutHistory li').filter({hasText:'Mobility circuit'}).isVisible(),true,'A workout logged on Today appears in Fitness history');
      await page.locator('#vigorNav [data-vigor-route="today"]').click();
-     await trainingTasks.getByText('Log custom minutes',{exact:true}).click();
+     await trainingTasks.getByRole('button',{name:'Small step for Zone 2'}).click();
      await trainingTasks.getByRole('spinbutton',{name:'Minutes completed'}).fill('7');
      await trainingTasks.getByRole('button',{name:'Log minutes'}).click();
      assert.equal(await zone2Check.getAttribute('aria-pressed'),'false','A partial Zone 2 log leaves Zone 2 unchecked');
@@ -610,7 +626,7 @@ async function main(){
      assert.equal(await routineDay.locator('option').first().textContent(),'Monday','Weekly schedules use weekday names');
      await routineActivities.fill('Weekly strength');
      await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
-     assert.equal(await page.getByRole('button',{name:'Complete Weekly strength'}).isVisible(),true,'Weekly routine appears on Today');
+     assert.equal(await page.getByRole('button',{name:'Done for Weekly strength'}).isVisible(),true,'Weekly routine appears on Today');
      await page.locator('#vigorNav [data-vigor-route="more"]').click();
      await page.locator('#vigorMoreMenu [data-vigor-old="settings"]').click();
      await page.locator('#cycleLength').selectOption('8');
