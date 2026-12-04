@@ -423,15 +423,25 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <div class="today-training-header"><h2 id="todayTrainingHeading">Today's training</h2><span class="tag" id="todayTrainingDay"></span></div>
 <div id="todayTrainingTasks"></div>
 <p class="subtle" id="todayTrainingStatus" role="status"></p>
+<section class="today-training-zone2" aria-labelledby="todayZone2Heading">
+<div class="today-training-header"><h3 id="todayZone2Heading">Zone 2 cardio</h3><span id="todayZone2Total" class="subtle" aria-live="polite"></span></div>
+<form id="todayTrainingZoneMinutes" class="zone-form">
+<label for="todayZone2Minutes">Minutes completed<input id="todayZone2Minutes" type="number" inputmode="numeric" min="1" max="600" step="1" required></label>
+<button type="submit" class="secondary">Log minutes</button>
+</form>
+</section>
 <div id="todayRoutineHome"><details id="trainingRoutineEditor">
 <summary>Edit workout plan</summary>
 <form id="trainingRoutineForm">
 <button type="button" class="secondary" id="loadShiftTrainingPlan">Load 8-day shift routine</button>
 <label for="trainingRoutineDay">Schedule day</label>
 <select id="trainingRoutineDay"></select>
-<label for="trainingRoutineActivities">Workouts or activities <small class="subtle">Add one per line for separate check-offs.</small></label>
-<textarea id="trainingRoutineActivities" rows="4" maxlength="1500" placeholder="e.g. Full body strength"></textarea>
-<label for="trainingRoutineZone">Easy cardio (Zone 2) <small class="subtle">Minutes, optional</small></label>
+<fieldset class="training-workout-fieldset">
+<legend>Workouts or activities</legend>
+<div id="trainingRoutineActivities"></div>
+<button type="button" class="secondary" id="addTrainingWorkout">Add workout</button>
+</fieldset>
+<label for="trainingRoutineZone">Zone 2 target <small class="subtle">Planned minutes, optional</small></label>
 <input id="trainingRoutineZone" type="number" inputmode="numeric" min="1" max="600" step="1">
 <button type="submit" class="primary">Save workout plan</button>
 <p class="subtle" id="trainingRoutineFeedback" role="status"></p>
@@ -1632,24 +1642,50 @@ let trainingDisplayedDay;
 const trainingDrafts=new Map();
 
 function readTrainingDayFields(){
- return {activities:$('trainingRoutineActivities').value,zone:$('trainingRoutineZone').value};
+ const activities=Array.from($('trainingRoutineActivities').querySelectorAll('input'),input=>input.value.trim()).filter(Boolean);
+ return {activities,zone:$('trainingRoutineZone').value};
 }
 
 function trainingDayFields(day){
- return {activities:day.workouts.map(([,label])=>label).join('\n'),zone:day.minutes?String(day.minutes):''};
+ return {activities:day.workouts.map(([,label])=>label),zone:day.minutes?String(day.minutes):''};
 }
 
 function captureTrainingDraft(){
  const draft=readTrainingDayFields(),base=trainingDisplayedDay;
- if(draft.activities===base.activities&&draft.zone===base.zone)trainingDrafts.delete(trainingEditorDay);
+ if(draft.zone===base.zone&&draft.activities.length===base.activities.length&&
+  draft.activities.every((name,index)=>name===base.activities[index]))trainingDrafts.delete(trainingEditorDay);
  else trainingDrafts.set(trainingEditorDay,draft);
 }
 
 function displayTrainingDraft(){
  trainingDisplayedDay=trainingDayFields(trainingDay(trainingEditorLength,trainingEditorDay));
  const draft=trainingDrafts.get(trainingEditorDay)||trainingDisplayedDay;
- $('trainingRoutineActivities').value=draft.activities;
+ $('trainingRoutineActivities').replaceChildren();
+ draft.activities.forEach(name=>appendTrainingWorkout(name));
+ $('addTrainingWorkout').disabled=draft.activities.length>=20;
  $('trainingRoutineZone').value=draft.zone;
+}
+
+function appendTrainingWorkout(name){
+ const list=$('trainingRoutineActivities'),addButton=$('addTrainingWorkout');
+ const row=element('div',undefined,'training-workout-row');
+ const input=element('input');
+ input.value=name;
+ input.maxLength=80;
+ input.placeholder='Workout name';
+ input.setAttribute('aria-label','Workout name');
+ const remove=element('button','Remove','secondary tiny');
+ remove.type='button';
+ remove.onclick=()=>{
+  const adjacent=row.nextElementSibling||row.previousElementSibling;
+  row.remove();
+  addButton.disabled=false;
+  (adjacent?.querySelector('input')||addButton).focus();
+ };
+ row.append(input,remove);
+ list.append(row);
+ addButton.disabled=list.children.length>=20;
+ return input;
 }
 
 function openTrainingRoutine(date){
@@ -1678,6 +1714,7 @@ $('trainingRoutineDay').onchange=()=>{
  trainingEditorDay=Number($('trainingRoutineDay').value);
  displayTrainingDraft();
 };
+$('addTrainingWorkout').onclick=()=>appendTrainingWorkout('').focus();
 $('loadShiftTrainingPlan').onclick=()=>{
  if(trainingEditorLength!==8||cycleDays()!==8)return;
  shiftTrainingPlan.forEach((day,index)=>trainingDrafts.set(index,trainingDayFields(day)));
@@ -1692,7 +1729,7 @@ $('trainingRoutineForm').onsubmit=event=>{
  const schedule={...plans[trainingEditorLength]};
  for(const [index,draft] of trainingDrafts){
   const day=trainingDay(trainingEditorLength,index);
-  const names=draft.activities.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const names=draft.activities;
   const normalized=names.map(name=>name.toLowerCase());
   const minutes=Number(draft.zone);
   let error='';
@@ -1787,7 +1824,11 @@ function renderTodayTraining(){
   smallButton.onclick=()=>recordEffort('minimum');
   tasks.append(row);
  }
- if(plan.minutes)tasks.append(todayZone2Task(date,plan.minutes));
+ const zoneForm=$('todayTrainingZoneMinutes'),zoneInput=$('todayZone2Minutes');
+ if(zoneForm.dataset.date!==date)zoneInput.value='';
+ zoneForm.dataset.date=date;
+ const zoneMinutes=state.zone2Logs.reduce((sum,entry)=>entry.date===date?sum+Number(entry.minutes||0):sum,0);
+ $('todayZone2Total').textContent=zoneMinutes+(plan.minutes?' / '+plan.minutes:'')+' min logged today';
  const hasPlan=getTrainingSchedule().some(day=>day.workouts.length||day.minutes);
  $('trainingRoutineEditor').querySelector('summary').textContent=hasPlan?'Edit workout plan':'Set up my workouts';
  if(!plan.workouts.length&&!plan.minutes)tasks.append(element('p',hasPlan?'Rest day. No workouts planned.':'Add your workouts to see what to do each day.','subtle today-training-empty'));
@@ -1803,7 +1844,7 @@ function todayTrainingRow(label,done,minimum,note){
   const button=element('button',pressed?'✓ '+text:text,'secondary today-training-toggle');
   button.type='button';
   button.setAttribute('aria-label',text+' for '+label);
-  if(pressed!==null)button.setAttribute('aria-pressed',String(pressed));
+  button.setAttribute('aria-pressed',String(pressed));
   return button;
  };
  const doneButton=makeButton('Done',done),smallButton=makeButton('Small step',minimum);
@@ -1812,45 +1853,13 @@ function todayTrainingRow(label,done,minimum,note){
  return {row,doneButton,smallButton};
 }
 
-function todayZone2Task(date,target){
- const recordId='daily-training-zone2-'+date;
- const logs=state.zone2Logs.filter(entry=>entry.date===date);
- const minutes=logs.reduce((sum,entry)=>sum+Number(entry.minutes||0),0);
- const done=minutes>=target;
- const quickLog=logs.find(entry=>entry.id===recordId);
- const canUndo=done&&!!quickLog;
- const task=element('div',undefined,'today-training-zone2');
- const {row,doneButton,smallButton}=todayTrainingRow('Zone 2',done,null,minutes+' / '+target+' min logged');
- doneButton.disabled=done&&!canUndo;
- doneButton.onclick=()=>{
-  if(date!==iso(new Date())){renderTodayTraining();return}
-  const saved=canUndo?removeZoneLog(recordId):logZoneMinutes(date,target-minutes,recordId);
-  if(saved)$('todayTrainingStatus').textContent=canUndo?'Zone 2 check-off undone.':'Zone 2 completed.';
- };
- const form=element('form',undefined,'zone-form');
- form.id='todayTrainingZoneMinutes';
- form.hidden=true;
- const label=element('label','Minutes completed');
- const input=element('input');
- input.type='number';input.inputMode='numeric';input.min='1';input.max='600';input.step='1';input.required=true;
- label.append(input);
- const add=element('button','Log minutes','secondary tiny');
- form.append(label,add);
- smallButton.setAttribute('aria-controls',form.id);
- smallButton.setAttribute('aria-expanded','false');
- smallButton.onclick=()=>{
-  form.hidden=!form.hidden;
-  smallButton.setAttribute('aria-expanded',String(!form.hidden));
-  if(!form.hidden)input.focus();
- };
- form.onsubmit=event=>{
-  event.preventDefault();
-  if(date!==iso(new Date())){renderTodayTraining();return}
-  if(logZoneMinutes(date,Number(input.value)))$('todayTrainingStatus').textContent='Zone 2 minutes recorded.';
- };
- task.append(row,form);
- return task;
-}
+$('todayTrainingZoneMinutes').onsubmit=event=>{
+ event.preventDefault();
+ const date=event.currentTarget.dataset.date;
+ if(date!==iso(new Date())){renderTodayTraining();return}
+ const input=$('todayZone2Minutes');
+ if(logZoneMinutes(date,Number(input.value)))input.value='';
+};
 
 function renderMeasurementStatus(date,entry){
  const status=$('measureStatus');
@@ -2045,14 +2054,12 @@ function removeZoneLog(id){
  return true;
 }
 
-function logZoneMinutes(date,minutes,id='z2-'+Date.now()+'-'+Math.random().toString(36).slice(2)){
+function logZoneMinutes(date,minutes){
  if(!Number.isInteger(minutes)||minutes<1||minutes>600){alert('Enter 1–600 whole minutes');return false}
  if(!date||date>iso(new Date())){alert('Select today or an earlier day');return false}
  const previous=state.zone2Logs;
- const existing=previous.find(entry=>entry.id===id);
- state.zone2Logs=existing
-  ?previous.map(entry=>entry===existing?{...entry,minutes:Number(entry.minutes)+minutes}:entry)
-  :[...previous,{id,date,minutes}];
+ const id='z2-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ state.zone2Logs=[...previous,{id,date,minutes}];
  if(!save()){state.zone2Logs=previous;return false}
  renderZone2();
  $('zoneFeedback').textContent='✓ '+minutes+' minutes saved for '+date;
