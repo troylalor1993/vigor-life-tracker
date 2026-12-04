@@ -47,12 +47,12 @@ async function main(){
      const routineZone=routineEditor.getByRole('spinbutton',{name:/^Easy cardio/});
      await routineEditor.getByText('Set up my workouts',{exact:true}).click();
      assert.equal(await routineDay.locator('option').count(),8,'Shift workers can schedule all eight days');
-     await routineActivities.fill('Mobility circuit');
+     await routineActivities.fill('Mobility circuit\nEasy walk');
      await routineZone.fill('30');
      await routineDay.selectOption('1');
      await routineActivities.fill('Tempo run');
      await routineDay.selectOption('0');
-     assert.equal(await routineActivities.inputValue(),'Mobility circuit','Editing another day keeps the first draft');
+     assert.equal(await routineActivities.inputValue(),'Mobility circuit\nEasy walk','Editing another day keeps both workouts');
      await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
      assert.equal(await page.getByRole('button',{name:'Done for Mobility circuit'}).isVisible(),true,'Saved activity appears in Today');
      assert.equal(await page.getByRole('button',{name:'Done for Tempo run'}).count(),0,'Another day has its own activities');
@@ -340,6 +340,12 @@ async function main(){
      await page.reload({waitUntil:'domcontentloaded'});
      await page.locator('#vigorNav').waitFor({state:'visible'});
      assert.equal(await firstWorkout.getAttribute('aria-pressed'),'true','training completion survives reload');
+     const secondWorkout=trainingTasks.getByRole('button',{name:'Done for Easy walk'});
+     assert.equal(await secondWorkout.getAttribute('aria-pressed'),'false','First workout leaves the second unchecked');
+     await secondWorkout.click();
+     assert.deepEqual(await workoutEffort(),[2,0],'Two workouts on the same day can both be checked off');
+     await secondWorkout.click();
+     assert.equal(await firstWorkout.getAttribute('aria-pressed'),'true','Undoing the second workout preserves the first');
      assert.equal(await zone2Check.getAttribute('aria-pressed'),'true','Zone 2 completion survives reload');
      assert.deepEqual(saved.state.zone2Logs.map(log=>log.minutes),[7,23],'Zone 2 check-off records only the remaining planned minutes');
      await zone2Check.click();
@@ -623,6 +629,7 @@ async function main(){
      assert.equal(await trainingTasks.getByText('Add your workouts to see what to do each day.').isVisible(),true,'Weekly schedules use a separate routine');
      await routineEditor.getByText('Set up my workouts',{exact:true}).click();
      assert.equal(await routineDay.locator('option').count(),7,'Weekly schedules have seven editable days');
+     assert.equal(await routineEditor.getByRole('button',{name:'Load 8-day shift routine'}).isVisible(),false);
      assert.equal(await routineDay.locator('option').first().textContent(),'Monday','Weekly schedules use weekday names');
      await routineActivities.fill('Weekly strength');
      await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
@@ -632,6 +639,31 @@ async function main(){
      await page.locator('#cycleLength').selectOption('8');
      await page.locator('#vigorNav [data-vigor-route="today"]').click();
      assert.equal(await firstWorkout.getAttribute('aria-pressed'),'true','Switching schedule types preserves workout history');
+     const readSchedule=()=>page.evaluate(()=>window.vigorCloudBridge.getTrainingSchedule()
+       .map(({workouts,minutes})=>[workouts.map(([,label])=>label),minutes]));
+     const previousSchedule=await readSchedule();
+     await routineEditor.getByText('Edit workout plan',{exact:true}).click();
+     await routineEditor.getByRole('button',{name:'Load 8-day shift routine'}).click();
+     assert.deepEqual(await readSchedule(),previousSchedule,'Loading the preset leaves the saved plan intact until Save');
+     await routineDay.selectOption('2');
+     assert.equal(await routineActivities.inputValue(),'Full Body B\nInterval Conditioning');
+     assert.equal(await routineZone.inputValue(),'','Day 3 has no planned Zone 2');
+     await routineDay.selectOption('3');
+     assert.equal(await routineActivities.inputValue(),'Insanity Max:30');
+     assert.equal(await routineZone.inputValue(),'','Day 4 has no planned Zone 2');
+     await routineEditor.getByRole('button',{name:'Save workout plan'}).click();
+     await page.reload({waitUntil:'domcontentloaded'});
+     assert.deepEqual(await readSchedule(),[
+       [['Recovery'],30],
+       [['Full Body A'],15],
+       [['Full Body B','Interval Conditioning'],0],
+       [['Insanity Max:30'],0],
+       [['Light core','Easy recovery walk'],0],
+       [['Full Body C'],30],
+       [['Hybrid Athletic + Police Prep','Interval Conditioning'],0],
+       [['Full Body D'],30]
+     ],'The full rotation survives reload');
+     assert.deepEqual(await workoutEffort(),[1,0],'Applying the preset preserves existing workout records');
      await page.locator('#vigorNav [data-vigor-route="more"]').click();
      await page.locator('#vigorMoreMenu [data-vigor-old="couples"]').click();
      assert.equal(await page.locator('#couplePartnerEmail').isVisible(),false,'Invite form stays hidden until chosen');
