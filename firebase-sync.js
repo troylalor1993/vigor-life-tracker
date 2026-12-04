@@ -1,3 +1,4 @@
+import { packPersonal, unpackPersonal } from "./personal-cloud-format.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import {
  getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged,
@@ -49,7 +50,7 @@ function hideChoice(){choiceNeeded=false;$("cloudChoice").hidden=true}
 async function remoteData(){
  const snap=await getDoc(cloudDoc());
  if(!snap.exists())return null;
- const payload=snap.data()?.payload;
+ const payload=unpackPersonal(snap.data()?.payload);
  if(!valid(payload))throw new Error("Cloud record format is invalid.");
  cloudBase=JSON.stringify(payload);
  return payload;
@@ -59,11 +60,12 @@ async function remoteData(){
 const encoded=value=>JSON.stringify(value);
 const cloned=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
 function mergePersonal(before,local,remote,property){
+ if(encoded(local)===encoded(remote))return cloned(local);
  if(encoded(local)===encoded(before))return cloned(remote);
  if(encoded(remote)===encoded(before))return cloned(local);
  if(local===undefined)return undefined;
  if(Array.isArray(local)&&Array.isArray(remote)){
-  const key=arr=>arr.every(x=>x&&typeof x==="object"&&(typeof x.id==="string"||typeof x.date==="string"))
+  const key=arr=>arr.length&&arr.every(x=>x&&typeof x==="object"&&(typeof x.id==="string"||typeof x.date==="string"))
    ?(arr.some(x=>x.id!==undefined)?"id":"date"):null;
   const field=key(local)||key(remote)||key(Array.isArray(before)?before:[]);
   if(field){
@@ -111,11 +113,11 @@ async function upload(){
   status("Syncing","Securely saving and reconciling changes…");
   const result=await runTransaction(db,async transaction=>{
    const ref=doc(db,"users",uid,"data","tracker");
-   const snap=await transaction.get(ref),remote=snap.exists()?snap.data()?.payload:null;
+   const snap=await transaction.get(ref),remote=snap.exists()?unpackPersonal(snap.data()?.payload):null;
    if(remote&&!valid(remote))throw Error("Cloud tracker data is invalid.");
    const reference=baseline||remote||payload;
    const merged=remote?mergePersonal(reference,payload,remote):payload;
-   transaction.set(ref,{payload:merged,format:1,updatedAt:serverTimestamp()});
+   transaction.set(ref,{payload:packPersonal(merged),format:1,updatedAt:serverTimestamp()});
    return merged;
   });
   if(user!==account||!linked)return;
@@ -154,7 +156,8 @@ async function firstUpload(){
   const local=read();if(!valid(local))throw new Error("Local tracker data is invalid.");
   if(!confirm("Upload the current progress from this device? Save a backup export first if this is important data."))return;
   status("Syncing","Creating your first private cloud backup…");
-  await setDoc(cloudDoc(),{payload:local,format:1,updatedAt:serverTimestamp()});
+  await setDoc(cloudDoc(),{payload:packPersonal(local),format:1,updatedAt:serverTimestamp()});
+  cloudBase=JSON.stringify(local);
   linked=true;localStorage.setItem(linkedKey,user.uid);hideChoice();linkedEvent();
   const unchanged=JSON.stringify(local)===JSON.stringify(read());
   markPending(!unchanged);
