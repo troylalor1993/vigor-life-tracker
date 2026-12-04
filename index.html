@@ -426,9 +426,10 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <div id="todayRoutineHome"><details id="trainingRoutineEditor">
 <summary>Edit workout plan</summary>
 <form id="trainingRoutineForm">
+<button type="button" class="secondary" id="loadShiftTrainingPlan">Load 8-day shift routine</button>
 <label for="trainingRoutineDay">Schedule day</label>
 <select id="trainingRoutineDay"></select>
-<label for="trainingRoutineActivities">Workouts or activities <small class="subtle">Write one per line. Leave blank for a rest day.</small></label>
+<label for="trainingRoutineActivities">Workouts or activities <small class="subtle">Add one per line for separate check-offs.</small></label>
 <textarea id="trainingRoutineActivities" rows="4" maxlength="1500" placeholder="e.g. Full body strength"></textarea>
 <label for="trainingRoutineZone">Easy cardio (Zone 2) <small class="subtle">Minutes, optional</small></label>
 <input id="trainingRoutineZone" type="number" inputmode="numeric" min="1" max="600" step="1">
@@ -1597,6 +1598,17 @@ const previousTrainingPlan = [
  {workouts:[['athletic','Hybrid Athletic + Police Prep','Athletic performance','Shuttles last']]},
  {workouts:[['D','Full Body D']], minutes:30}
 ];
+const intervalWorkout=['interval','Interval Conditioning'];
+const shiftTrainingPlan=[
+ previousTrainingPlan[0],
+ previousTrainingPlan[1],
+ {workouts:[...previousTrainingPlan[2].workouts,intervalWorkout],minutes:0},
+ {workouts:[['insanity-max-30','Insanity Max:30']],minutes:0},
+ previousTrainingPlan[4],
+ previousTrainingPlan[5],
+ {workouts:[...previousTrainingPlan[6].workouts,intervalWorkout],minutes:0},
+ previousTrainingPlan[7]
+];
 
 function personalTrainingPlans(){
  if(!state.trainingPlans){
@@ -1623,8 +1635,7 @@ function readTrainingDayFields(){
  return {activities:$('trainingRoutineActivities').value,zone:$('trainingRoutineZone').value};
 }
 
-function trainingDayFields(index){
- const day=trainingDay(trainingEditorLength,index);
+function trainingDayFields(day){
  return {activities:day.workouts.map(([,label])=>label).join('\n'),zone:day.minutes?String(day.minutes):''};
 }
 
@@ -1635,7 +1646,7 @@ function captureTrainingDraft(){
 }
 
 function displayTrainingDraft(){
- trainingDisplayedDay=trainingDayFields(trainingEditorDay);
+ trainingDisplayedDay=trainingDayFields(trainingDay(trainingEditorLength,trainingEditorDay));
  const draft=trainingDrafts.get(trainingEditorDay)||trainingDisplayedDay;
  $('trainingRoutineActivities').value=draft.activities;
  $('trainingRoutineZone').value=draft.zone;
@@ -1646,6 +1657,7 @@ function openTrainingRoutine(date){
  trainingEditorLength=cycleDays();
  trainingEditorDay=trainingDayIndex(date);
  trainingDrafts.clear();
+ $('loadShiftTrainingPlan').hidden=trainingEditorLength!==8;
  $('trainingRoutineFeedback').textContent='';
  select.replaceChildren();
  const start=cycleStartFor(date);
@@ -1665,6 +1677,12 @@ $('trainingRoutineDay').onchange=()=>{
  captureTrainingDraft();
  trainingEditorDay=Number($('trainingRoutineDay').value);
  displayTrainingDraft();
+};
+$('loadShiftTrainingPlan').onclick=()=>{
+ if(trainingEditorLength!==8||cycleDays()!==8)return;
+ shiftTrainingPlan.forEach((day,index)=>trainingDrafts.set(index,trainingDayFields(day)));
+ displayTrainingDraft();
+ $('trainingRoutineFeedback').textContent='Routine loaded for all 8 days. Save workout plan to apply it.';
 };
 $('trainingRoutineForm').onsubmit=event=>{
  event.preventDefault();
@@ -1690,7 +1708,8 @@ $('trainingRoutineForm').onsubmit=event=>{
    return;
   }
   const workouts=names.map((name,i)=>{
-   const existing=day.workouts.find(([,label])=>label.toLowerCase()===normalized[i]);
+   const known=trainingEditorLength===8?shiftTrainingPlan[index].workouts:[];
+   const existing=[...day.workouts,...known].find(([,label])=>label.toLowerCase()===normalized[i]);
    return existing?[existing[0],name,...existing.slice(2)]:['custom-'+Date.now()+'-'+Math.random().toString(36).slice(2),name];
   });
   schedule[index]={workouts,minutes};
