@@ -29,7 +29,11 @@ jobs:
           node --check journey-manager.js
           node --check sync-health.js
           node --check firebase-sync.js
+          node --check personal-live.js
+          node --check personal-cloud-format.mjs
           node --check couples-sync.js
+      - name: Test personal cloud upload, restore and live sync
+        run: node --test tests/personal-cloud-format.test.cjs
       - name: Test rotation performance scorecard
         run: node --test tests/rotation-performance.test.cjs
       - name: Test coaching and habit journey

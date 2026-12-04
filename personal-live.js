@@ -1,3 +1,4 @@
+import { unpackPersonal } from "./personal-cloud-format.mjs";
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
@@ -19,15 +20,14 @@ function start(uid){
   if(!snap.exists()||activeUid!==auth.currentUser?.uid)return;
   // Local edits always take precedence until they have been confirmed in Firestore.
   if(localStorage.getItem(pendingKey)==="yes")return;
-  const latest=snap.data()?.payload,local=window.vigorCloudBridge?.read();
-  if(!latest||!Array.isArray(latest.measurements)||!Array.isArray(latest.activities)||!latest.anchor)return;
-  if(JSON.stringify(latest)!==JSON.stringify(local)){
-   try{
-    window.vigorCloudBridge?.applyPersonal(latest);
-    window.dispatchEvent(new CustomEvent("vigor-personal-cloud-received",{detail:{uid:activeUid,payload:latest}}));
-    status("Updated from cloud","Latest changes from your other device are now visible.");
-   }catch(e){status("Refresh issue","Could not apply a cloud update. Local progress was not erased.")}
-  }else window.dispatchEvent(new CustomEvent("vigor-personal-cloud-received",{detail:{uid:activeUid,payload:latest}}));
+  try{
+   const latest=unpackPersonal(snap.data()?.payload),local=window.vigorCloudBridge?.read();
+   if(!latest||!Array.isArray(latest.measurements)||!Array.isArray(latest.activities)||!latest.anchor)return;
+   const changed=JSON.stringify(latest)!==JSON.stringify(local);
+   if(changed)window.vigorCloudBridge?.applyPersonal(latest);
+   window.dispatchEvent(new CustomEvent("vigor-personal-cloud-received",{detail:{uid:activeUid,payload:latest}}));
+   if(changed)status("Updated from cloud","Latest changes from your other device are now visible.");
+  }catch(e){status("Refresh issue","Could not apply a cloud update. Local progress was not erased.")}
  },e=>status("Live sync issue",e.message||"Realtime connection unavailable."));
 }
 function stop(){
