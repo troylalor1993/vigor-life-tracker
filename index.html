@@ -407,10 +407,10 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <section class="card scripture-card" id="devotional" aria-labelledby="verseTitle">
 <div class="scripture-heading"><div><div class="scripture-label">Faith for the journey</div><h2 id="verseTitle" tabindex="-1" style="margin:5px 0 0">Daily Devotional</h2></div><small id="verseDate"></small></div>
 <div id="verseRef" class="scripture-ref"></div><h3 class="scripture-title" id="devotionalTitle"></h3>
-<div class="devotional-block"><strong>Today's full NLT passage</strong><div id="scriptureFull" role="status" aria-live="polite">Loading today's NLT passage…</div></div>
+<div class="devotional-block"><strong>Today's full NLT passage</strong> <a id="verseNLTLink" class="goldlink" href="https://www.biblegateway.com/versions/New-Living-Translation-NLT-Bible/" target="_blank" rel="noopener noreferrer">Read in NLT ↗</a><div id="scriptureFull" role="status" aria-live="polite">Loading today's NLT passage…</div></div>
 <div class="devotional-block"><strong>Understanding the passage</strong><p id="verseMeaning"></p></div>
 <div class="devotional-block"><strong>Today’s application</strong><p id="verseApplication"></p></div>
-<div class="scripture-actions"><a id="verseNLTLink" class="goldlink" href="https://www.biblegateway.com/versions/New-Living-Translation-NLT-Bible/" target="_blank" rel="noopener noreferrer">Read in NLT ↗</a><button id="markDevotional" class="secondary">✓ Mark as read</button></div>
+<div class="scripture-actions"><button id="markDevotional" class="secondary">✓ Mark as read</button></div>
 <p id="scriptureSource" class="subtle" style="margin-bottom:0">NLT text is retrieved from Tyndale’s official API when available. Scripture quotations taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Ministries. Used by permission. All rights reserved. Original reflections are not Bible quotations.</p></section>
 <section class="discipline-overview" id="disciplineOverview" aria-label="Today's discipline plan">
 <div class="discipline-eyebrow">THE VIGOR LIFE · DAILY DISCIPLINE</div>
@@ -687,12 +687,19 @@ async function loadNltPassage(reference){
 const output=$('scriptureFull'),requestVersion=++passageRequestVersion,cacheKey='vigor-nlt-passage:'+reference;
 output.classList.add('loading');output.textContent='Loading the complete passage in NLT…';
 try{
+  if(Date.now()>=Date.UTC(2027,0,1))throw new Error('NLT service retired');
   const cached=sessionStorage.getItem(cacheKey+':clean-v2');
   if(cached){output.textContent=cached;output.classList.remove('loading');return}
   const url='https://api.nlt.to/api/passages?ref='+encodeURIComponent(reference)+'&key=TEST&version=NLT';
-  const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit'});
-  if(!response.ok)throw new Error('NLT service error');
-  const markup=await response.text();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),3500);
+  let markup;
+  try{
+    const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',signal:controller.signal});
+    if(!response.ok)throw new Error('NLT service error');
+    markup=await response.text();
+  }finally{clearTimeout(timer)}
+
   const doc=new DOMParser().parseFromString(markup,'text/html');
   doc.querySelectorAll('script,style,nav,header,footer').forEach(el=>el.remove());
   // Tyndale returns verse_export elements with headers, footnote bodies and verse markers.
@@ -711,7 +718,7 @@ try{
 }catch(e){
  if(requestVersion!==passageRequestVersion)return;
  output.classList.remove('loading');
- output.textContent='The complete NLT passage could not load in this browser. Tap “Read in NLT” to see the full passage on Bible Gateway.';
+ output.textContent='Open today’s full NLT passage using the link above.';
 }
 }
 
