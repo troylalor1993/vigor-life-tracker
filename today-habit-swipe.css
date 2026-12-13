@@ -16,3 +16,12 @@
 .vah-manage{min-height:44px;margin-top:8px}
 .vah-feedback:empty{display:none}
 .vah-step{display:block;margin-top:3px;color:var(--muted);overflow-wrap:anywhere}
+.vah-weekly{border-top:1px solid var(--border);padding-top:14px;margin-top:16px}
+.vah-weekly h3{margin:0;font-size:16px}
+.vah-weekly-bar{display:flex;height:10px;overflow:hidden;border-radius:8px;background:var(--border);margin:10px 0}
+.vah-weekly-bar span{display:block}
+.vah-full{background:#22965e}.vah-min{background:#eab308}.vah-missed{background:#dc4444}
+.vah-weekly-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vah-weekly-counts strong,.vah-weekly-counts small{display:block}
+.vah-weekly-counts strong{font-size:20px}.vah-weekly-counts small{color:var(--muted);font-size:12px}
+.vah-weekly p{margin:8px 0}
