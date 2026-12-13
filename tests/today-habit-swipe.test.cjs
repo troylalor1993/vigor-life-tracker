@@ -5,9 +5,9 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const source=fs.readFileSync(path.join(__dirname,'..','today-habit-swipe.js'),'utf8');
 new vm.Script(source);
-const a=source.indexOf(' function todayHabits('),b=source.indexOf(" const anchor=$('neverTwice')",a);
+const a=source.indexOf(' function priority('),b=source.indexOf(" const anchor=$('neverTwice')",a);
 assert(a>=0&&b>a,'Could not extract Today habit list logic');
-const {todayHabits}=vm.runInNewContext(source.slice(a,b)+'\n({todayHabits})');
+const {todayHabits,weeklyHabits}=vm.runInNewContext(source.slice(a,b)+'\n({todayHabits,weeklyHabits})');
 const day='2026-11-17';
 const data={habitLabels:['Read Bible','Pray','Read a book','Walk'],
  dailyCheckins:{[day]:{saved:true,habits:[true,false,false,false]}},
@@ -39,3 +39,15 @@ test('presentation order never changes underlying saved records',()=>{
  todayHabits(data,day);assert.equal(JSON.stringify(data),before);
 });
 console.log('Today swipe regression checks passed.');
+
+test('priorities reorder outstanding habits without changing indexes',()=>{
+ const data={habitLabels:['Spanish','Healthy Eating','Bible Reading','Prayer','Family time']};
+ const items=todayHabits(data,day);
+ assert.deepEqual(Array.from(items,x=>x.index),[2,3,4,1,0]);
+ assert.equal(items[0].target,'10 minutes');
+});
+test('weekly counts distinguish full, small and missed, excluding archived dates',()=>{
+ const data={habitLabels:['Bible Reading','Spanish'],dailyCheckins:{[day]:{habits:[true,true]}},discipline:{settings:{1:{archivedAt:day}},minimums:{'2026-11-16':{0:true}}}};
+ const report=weeklyHabits(data,day);
+ assert.equal(report.full,1);assert.equal(report.min,1);assert.equal(report.missed,11);assert.equal(report.total,13);
+});
