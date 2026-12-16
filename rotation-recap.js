@@ -54,10 +54,12 @@
      });
      if(Number(data.transformationCheckins?.[day]?.walk)>0)sets.walking.add(day);
    }
-   const zone=(data.zone2Logs||[]).filter(x=>allowed.has(x.date)).reduce((sum,x)=>sum+Math.max(0,Number(x.minutes)||0),0);
+   const cardioByDay=new Map(dates.map(date=>[date,0]));
+   for(const entry of data.zone2Logs||[]){if(allowed.has(entry.date))cardioByDay.set(entry.date,cardioByDay.get(entry.date)+Math.max(0,Number(entry.minutes)||0));}
+   const cardioDays=[...cardioByDay.values()].filter(minutes=>minutes>=30).length;
    const t=data.trainingTargetHistory?.[start]||data.trainingTargets||{};
    const goal=(k,f,max)=>Number.isInteger(t[k])&&t[k]>0?Math.min(t[k],max):f;
-   const rows=[['Full-body strength',sets.strength.size,goal('strength',4,8),'workouts'],['Athletic performance',sets.athletic.size,goal('athletic',1,8),'workout'],['Interval conditioning',sets.interval.size,goal('interval',1,8),'session'],['Zone 2 cardio',zone,Number(data.trainingTargetHistory?.[start]?.zone||data.zone2Goal)>0?Number(data.trainingTargetHistory?.[start]?.zone||data.zone2Goal):150,'min'],['Mobility',sets.mobility.size,goal('mobility',length,length),'days'],['Walking / step goal',sets.walking.size,goal('walking',length,length),'days']];
+   const rows=[['Full-body strength',sets.strength.size,goal('strength',4,8),'workouts'],['Athletic performance',sets.athletic.size,goal('athletic',1,8),'workout'],['Interval conditioning',sets.interval.size,goal('interval',1,8),'session'],['Cardio (30 min minimum)',cardioDays,length,'days'],['Mobility',sets.mobility.size,goal('mobility',length,length),'days'],['Walking / step goal',sets.walking.size,goal('walking',length,length),'days']];
    return {rows,score:Math.round(100*rows.reduce((sum,r)=>sum+Math.min(1,r[1]/r[2]),0)/rows.length)};
  }
  window.VigorRotationReview={rotationSummary,trainingSummary};
