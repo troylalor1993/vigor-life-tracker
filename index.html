@@ -424,7 +424,8 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <div id="todayTrainingTasks"></div>
 <p class="subtle" id="todayTrainingStatus" role="status"></p>
 <section class="today-training-zone2" aria-labelledby="todayZone2Heading">
-<div class="today-training-header"><h3 id="todayZone2Heading">Zone 2 cardio</h3><span id="todayZone2Total" class="subtle" aria-live="polite"></span></div>
+<div class="today-training-header"><h3 id="todayZone2Heading">Cardio</h3><span id="todayZone2Total" class="subtle" aria-live="polite"></span></div>
+<p class="subtle" id="todayCardioStatus" role="status">30 minutes minimum daily · all intensity zones count</p><div class="zone-meter" role="progressbar" aria-label="Today’s cardio minutes" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="todayCardioMeter"><div id="todayCardioBar"></div></div>
 <form id="todayTrainingZoneMinutes" class="zone-form">
 <label for="todayZone2Minutes">Minutes completed<input id="todayZone2Minutes" type="number" inputmode="numeric" min="1" max="600" step="1" required></label>
 <button type="submit" class="secondary">Log minutes</button>
@@ -441,8 +442,8 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <div id="trainingRoutineActivities"></div>
 <button type="button" class="secondary" id="addTrainingWorkout">Add workout</button>
 </fieldset>
-<label for="trainingRoutineZone">Zone 2 target <small class="subtle">Planned minutes, optional</small></label>
-<input id="trainingRoutineZone" type="number" inputmode="numeric" min="1" max="600" step="1">
+<p class="subtle">Cardio is automatically scheduled every day: 30 minutes minimum, any intensity.</p>
+<input id="trainingRoutineZone" type="hidden">
 <button type="submit" class="primary">Save workout plan</button>
 <p class="subtle" id="trainingRoutineFeedback" role="status"></p>
 </form>
@@ -450,7 +451,10 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 </section>
 <section id="neverTwice" class="never-twice" hidden aria-label="Never Miss Twice recovery"><div class="never-twice-heading"><strong>Never Miss Twice</strong><span id="neverTwiceCount" class="tag"></span></div><p class="subtle">You missed a recorded commitment yesterday. Choose its smallest action today to get back on track.</p><div id="neverTwiceActions"></div><p id="neverTwiceFeedback" class="subtle" role="status" aria-live="polite"></p></section>
 <div class="card" id="daily"><div class="row"><h2>Past habit check-ins</h2><button id="editHabits" class="secondary tiny">Change habit order</button></div><p class="subtle">Quick daily check-in. Check a habit whenever you complete it. Changes save automatically.</p><div class="daily-date-field"><label for="dailyDate">Date</label><div class="daily-date-control"><input id="dailyDate" type="date" aria-label="Daily check-in date"></div></div><div class="habit-workflow-caption">Tap <strong>Done</strong> when you complete a habit, or <strong>Small step</strong> when you do a shorter version. Both save automatically; only full completions earn the usual habit points.</div><div id="habitGrid" class="discipline-habit-grid" style="margin-top:12px"></div><p id="habitProgress" class="subtle"></p><div id="habitEditor" class="habit-edit hidden"></div><details class="discipline-secondary"><summary>Prepare for your next opportunity</summary><label class="field" for="disciplinePrep">Make tomorrow easier</label><input type="text" id="disciplinePrep" maxlength="160" placeholder="e.g. Put gym clothes beside the door"><label class="discipline-prepare-check"><input type="checkbox" id="disciplinePrepDone"><span>Preparation completed</span></label><p id="disciplinePrepFeedback" class="subtle"></p></details><div id="habitSaveFeedback" class="subtle" aria-live="polite"></div><p class="subtle" id="dailySaveStatus" aria-live="polite">Checkmarks save automatically.</p></div>
-<section class="zone-card" id="zone2"><div class="zone-heading"><h2>Easy cardio (Zone 2)</h2><div class="toolbar"><button type="button" id="editZoneGoal" class="secondary tiny">Edit target</button><span class="tag" id="zoneCycleBadge">8-day target</span></div></div><div id="zoneCycle" class="subtle"></div><div class="zone-total"><span id="zoneTotal">0</span> <small>/ <span id="zoneGoalLabel">150</span> minutes</small></div><div class="zone-meter" role="progressbar" aria-label="Zone 2 minutes this rotation" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="zoneMeter"><div id="zoneBar"></div></div><div class="zone-remaining" id="zoneRemaining">150 minutes remaining</div><div class="zone-form"><label for="zoneMinutes">Minutes completed<input id="zoneMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 30"></label><button type="button" class="primary" id="addZoneMinutes">Add minutes</button></div><div id="zoneFeedback" class="subtle" aria-live="polite"></div><div class="zone-log" id="zoneLog"></div><details class="zone-goal-details" id="zoneGoalDetails"><summary id="zoneGoalCaption">Change 8-day goal</summary><label for="zoneGoalInput">Target minutes per rotation<input id="zoneGoalInput" type="number" inputmode="numeric" min="1" max="2000" step="1"></label><button type="button" class="primary" id="saveZoneGoal" style="margin-top:9px">Save Zone 2 target</button></details></section>
+<section class="zone-card" id="zone2"><div class="zone-heading"><h2>Cardio</h2><span class="tag" id="zoneCycleBadge">Daily minimum</span></div>
+<p class="subtle">Any intensity counts. Add each session’s minutes toward your 30-minute daily minimum.</p>
+<label for="cardioDate">Date<input id="cardioDate" type="date"></label>
+<div id="zoneCycle" class="subtle"></div><div class="zone-total"><span id="zoneTotal">0</span> <small>/ <span id="zoneGoalLabel">30</span> minutes</small></div><div class="zone-meter" role="progressbar" aria-label="Cardio minutes on selected date" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="zoneMeter"><div id="zoneBar"></div></div><div class="zone-remaining" id="zoneRemaining">30 minutes remaining</div><div class="zone-form"><label for="zoneMinutes">Minutes completed<input id="zoneMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 30"></label><button type="button" class="primary" id="addZoneMinutes">Add minutes</button></div><div id="zoneFeedback" class="subtle" aria-live="polite"></div><p id="cardioRotationSummary" class="subtle"></p><div class="zone-log" id="zoneLog"></div></section>
 <div class="activity-card" id="activity" hidden aria-hidden="true"><div class="row"><h2>Daily Activity</h2><div class="toolbar"><button type="button" id="editActivityGoals" class="secondary tiny">Edit targets</button><span class="tag" id="activitySourceTag">Manual / Health import</span></div></div><p class="subtle">Use manual entry or import your daily Apple Health totals with iPhone Shortcuts. No Xcode required.</p><details id="healthImportInfo" class="health-import-panel"><summary>Apple Watch → Import activity</summary><p class="subtle">Run your Vigor Calorie Shortcut, copy its completed link, then import here. Only your daily totals are transferred; no bulk Health records are shared.</p>
 <div class="health-paste">
 <div class="health-import-primary">
@@ -565,7 +569,7 @@ collapsible('today',document.querySelector('#disciplineOverview'),'My consistenc
 collapsible('today',document.querySelector('#daily'),'Past habit check-ins and habit order',false);
 document.querySelector('#daily').closest('details').id='habitHistoryTools';
 relocate('today',document.querySelector('#activity'));
-collapsible('today',document.querySelector('#zone2'),'Log easy cardio',false);
+collapsible('today',document.querySelector('#zone2'),'Log cardio',false);
 collapsible('today',document.querySelector('#training'),'Log another workout',false);
 const habitCalendar=document.createElement('div');
 habitCalendar.className='insight-card';habitCalendar.id='habitCalendar';
@@ -742,7 +746,7 @@ const plus=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const days=(a,b)=>Math.round((parse(a)-parse(b))/86400000);
 const today=iso(new Date());
 const shifts=['Day shift','Day shift','Night shift','Night shift','Day off','Day off','Day off','Day off'];
-const base=[{id:'fullbody',name:'Full-body strength',target:3},{id:'zone2',name:'Zone 2 cardio',target:2},{id:'arms',name:'Arms & core',target:1},{id:'speed',name:'Sprint / interval conditioning',target:1},{id:'mobility',name:'Mobility / recovery',target:2},{id:'fast36',name:'36-hour fast',target:1}];
+const base=[{id:'fullbody',name:'Full-body strength',target:3},{id:'zone2',name:'Cardio',target:2},{id:'arms',name:'Arms & core',target:1},{id:'speed',name:'Sprint / interval conditioning',target:1},{id:'mobility',name:'Mobility / recovery',target:2},{id:'fast36',name:'36-hour fast',target:1}];
 let state={};try{state=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
 state.theme ||= 'gold';
 state.accentOverride ||= null;
@@ -754,6 +758,7 @@ state.shiftConfirmed = true; // User confirmed the existing November 12, 2026 cy
 state.measurements ||= [];
 state.bodyGoals = {startWeight:370,goalWeight:240,startWaist:55,goalWaist:38,...(state.bodyGoals&&typeof state.bodyGoals==='object'?state.bodyGoals:{})};
 state.activities ||= base.map(x=>({...x}));
+normalizeCardioActivity(state);
 if(!state.fast36AddedV1){
   if(!state.activities.some(a=>a.id==='fast36'||/^36[ -]?hour fast$/i.test(String(a.name||'').trim()))){
     state.activities.push({id:'fast36',name:'36-hour fast',target:1});
@@ -976,7 +981,7 @@ function renderProgressOverview(){
  $('progressOverviewHeading').textContent=cycleDays()===7?'This week':'These 8 days';
  const overview=$('progressOverviewStats');
  overview.replaceChildren();
- for(const [label,value] of [['Habits done',habitChecks],['Workouts logged',workouts],['Easy cardio',minutes+' min']]){
+ for(const [label,value] of [['Habits done',habitChecks],['Workouts logged',workouts],['Cardio',minutes+' min']]){
   const tile=element('div',undefined,'insight-stat');
   tile.append(element('strong',value),element('small',label));overview.append(tile);
  }
@@ -1029,19 +1034,37 @@ function renderRewards(){
 const todayCheck=()=>$('dailyDate').value||today;
 function cleanCheck(v){v=v||{};return {habits:Array.from({length:state.habitLabels.length},(_,i)=>!!v.habits?.[i]),sleep:v.sleep??'',energy:v.energy??'',recovery:v.recovery??'',saved:!!v.saved}}
 
+// Existing zone2Logs storage key intentionally retained for local/cloud history.
+const CARDIO_DAILY_GOAL=30;
+function normalizeCardioActivity(data){
+ for(const activity of data.activities||[]){
+  if(activity.id==='zone2'&&/^(?:easy cardio \(zone 2\)|zone 2(?: cardio)?)$/i.test(String(activity.name).trim()))activity.name='Cardio';
+ }
+}
+function cardioMinutesFor(logs,date){
+ return logs.reduce((sum,entry)=>entry.date===date?sum+Math.max(0,Number(entry.minutes)||0):sum,0);
+}
+function cardioProgress(logs,date){
+ const minutes=cardioMinutesFor(logs,date);
+ return {minutes,remaining:Math.max(0,CARDIO_DAILY_GOAL-minutes),complete:minutes>=CARDIO_DAILY_GOAL};
+}
 function renderZone2(){
  renderTodayTraining();
- const date=todayCheck(),rotationStart=cycleStartFor(date),end=endFor(rotationStart);
+ const selector=$('cardioDate'),current=iso(new Date());
+ selector.max=current;if(!selector.value||selector.value>current)selector.value=current;
+ const date=selector.value,rotationStart=cycleStartFor(date),end=endFor(rotationStart);
  const logs=state.zone2Logs.filter(x=>x.date>=rotationStart&&x.date<=end);
- const total=logs.reduce((sum,x)=>sum+Number(x.minutes||0),0),goal=state.zone2Goal;
- $('zoneCycle').textContent=rotationStart+' to '+end;
+ const {minutes:total,remaining,complete}=cardioProgress(logs,date),goal=CARDIO_DAILY_GOAL;
+ $('zoneCycle').textContent=parse(date).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
  $('zoneTotal').textContent=total;$('zoneGoalLabel').textContent=goal;
  $('zoneBar').style.width=Math.min(100,(total/goal)*100)+'%';
  $('zoneMeter').setAttribute('aria-valuemax',String(goal));$('zoneMeter').setAttribute('aria-valuenow',String(Math.min(goal,total)));
- $('zoneRemaining').textContent=total>=goal?'✓ '+cycleDays()+'-day Zone 2 goal complete'+(total>goal?' · '+(total-goal)+' extra minutes':''):goal-total+' minutes remaining · about '+Math.ceil((goal-total)/Math.max(1,cycleDays()-Math.min(cycleDays()-1,Math.max(0,days(date,rotationStart)))))+' min/day over remaining rotation days';
- $('zoneGoalInput').value=goal;
+ $('zoneRemaining').textContent=complete?'✓ Daily minimum complete'+(total>goal?' · '+(total-goal)+' extra minutes':''):remaining+' minutes remaining';
+ const completedDays=Array.from({length:cycleDays()},(_,i)=>plus(rotationStart,i)).filter(day=>cardioProgress(logs,day).complete).length;
+ const rotationMinutes=logs.reduce((sum,x)=>sum+Math.max(0,Number(x.minutes)||0),0);
+ $('cardioRotationSummary').textContent=completedDays+' / '+cycleDays()+' days reached 30 min · '+rotationMinutes+' min logged this rotation';
  $('zoneLog').replaceChildren();
- if(!logs.length)$('zoneLog').append(element('div','No sessions recorded this rotation.'));
+ if(!logs.length)$('zoneLog').append(element('div','No cardio logged this rotation.'));
  [...logs].sort((a,b)=>b.date.localeCompare(a.date)).forEach(x=>{
   const row=element('div',undefined,'zone-log-row'),label=element('span',x.date+' · '+x.minutes+' min'),remove=element('button','Undo','secondary tiny');
   remove.onclick=()=>{if(removeZoneLog(x.id))$('zoneFeedback').textContent='✓ Entry removed'};
@@ -1566,7 +1589,7 @@ function preserveTrainingRotation(){
  state.trainingTargetHistory||={};
  if(active&&active.start<start&&!state.trainingTargetHistory[active.start])state.trainingTargetHistory[active.start]=active.targets;
  const t=state.trainingTargets||{};
- state.trainingActiveRotation={start,targets:{strength:t.strength||4,athletic:t.athletic||1,interval:t.interval||1,zone:state.zone2Goal||150,mobility:Math.min(t.mobility||length,length),walking:Math.min(t.walking||length,length)}};
+ state.trainingActiveRotation={start,targets:{strength:t.strength||4,athletic:t.athletic||1,interval:t.interval||1,zone:CARDIO_DAILY_GOAL*length,mobility:Math.min(t.mobility||length,length),walking:Math.min(t.walking||length,length)}};
 }
 const save=()=>{try{
   preserveTrainingRotation();
@@ -1587,8 +1610,7 @@ const inRange=(d,s)=>d>=s&&d<=endFor(s);
 function displaySchedule(){
  $('scheduleHeadline').textContent=cycleDays()+' days.';
  $('trainingScheduleHint').textContent=cycleDays()===8?'Shift cycle shown for reference. Complete workouts on any day.':'Monday–Sunday schedule. Complete workouts on any day.';
- $('zoneCycleBadge').textContent=cycleDays()+'-day target';
- $('zoneGoalCaption').textContent='Change '+cycleDays()+'-day goal';
+ $('zoneCycleBadge').textContent='Daily minimum';
  // Couples section now uses a fixed heading and its own rotation date label.
  $('cycleLength').value=String(cycleDays());
  $('anchorLabel').textContent=cycleDays()===8?'Date of Day 1 (first day shift)':'Week starts on (Monday)';
@@ -1742,8 +1764,7 @@ $('trainingRoutineForm').onsubmit=event=>{
   let error='';
   if(new Set(normalized).size!==names.length)error='Use each activity name once per day.';
   else if(names.length>20||names.some(name=>name.length>80))error='Use up to 20 activities per day and 80 characters per activity.';
-  else if(!Number.isInteger(minutes)||minutes<0||minutes>600)error='Enter 1–600 whole minutes or leave Zone 2 empty.';
-  else if(minutes&&normalized.includes('zone 2'))error='Use the Zone 2 minutes field to schedule Zone 2.';
+  else if(!Number.isInteger(minutes)||minutes<0||minutes>600)error='Invalid saved workout minutes.';
   if(error){
    trainingEditorDay=index;
    $('trainingRoutineDay').value=String(index);
@@ -1834,11 +1855,14 @@ function renderTodayTraining(){
  const zoneForm=$('todayTrainingZoneMinutes'),zoneInput=$('todayZone2Minutes');
  if(zoneForm.dataset.date!==date)zoneInput.value='';
  zoneForm.dataset.date=date;
- const zoneMinutes=state.zone2Logs.reduce((sum,entry)=>entry.date===date?sum+Number(entry.minutes||0):sum,0);
- $('todayZone2Total').textContent=zoneMinutes+(plan.minutes?' / '+plan.minutes:'')+' min logged today';
- const hasPlan=getTrainingSchedule().some(day=>day.workouts.length||day.minutes);
+ const cardio=cardioProgress(state.zone2Logs,date);
+ $('todayZone2Total').textContent=cardio.minutes+' / '+CARDIO_DAILY_GOAL+' min';
+ $('todayCardioStatus').textContent=cardio.complete?'✓ Daily minimum complete · all intensity zones count':cardio.remaining+' minutes remaining · all intensity zones count';
+ $('todayCardioMeter').setAttribute('aria-valuenow',String(Math.min(CARDIO_DAILY_GOAL,cardio.minutes)));
+ $('todayCardioBar').style.width=Math.min(100,cardio.minutes/CARDIO_DAILY_GOAL*100)+'%';
+ const hasPlan=getTrainingSchedule().some(day=>day.workouts.length);
  $('trainingRoutineEditor').querySelector('summary').textContent=hasPlan?'Edit workout plan':'Set up my workouts';
- if(!plan.workouts.length&&!plan.minutes)tasks.append(element('p',hasPlan?'Rest day. No workouts planned.':'Add your workouts to see what to do each day.','subtle today-training-empty'));
+ if(!plan.workouts.length)tasks.append(element('p',hasPlan?'No additional workouts planned.':'Add additional workouts to see them here.','subtle today-training-empty'));
 }
 
 function todayTrainingRow(label,done,minimum,note){
@@ -2057,7 +2081,7 @@ function removeZoneLog(id){
  const previous=state.zone2Logs;
  state.zone2Logs=previous.filter(entry=>entry.id!==id);
  if(!save()){state.zone2Logs=previous;return false}
- renderZone2();
+ renderZone2();renderProgressOverview();
  return true;
 }
 
@@ -2068,15 +2092,15 @@ function logZoneMinutes(date,minutes){
  const id='z2-'+Date.now()+'-'+Math.random().toString(36).slice(2);
  state.zone2Logs=[...previous,{id,date,minutes}];
  if(!save()){state.zone2Logs=previous;return false}
- renderZone2();
+ renderZone2();renderProgressOverview();
  $('zoneFeedback').textContent='✓ '+minutes+' minutes saved for '+date;
  return true;
 }
 $('addZoneMinutes').onclick=()=>{
- if(logZoneMinutes(todayCheck(),Number($('zoneMinutes').value)))$('zoneMinutes').value='';
+ if(logZoneMinutes($('cardioDate').value||iso(new Date()),Number($('zoneMinutes').value)))$('zoneMinutes').value='';
 };
 
-$('saveZoneGoal').onclick=()=>{const goal=Number($('zoneGoalInput').value);if(!Number.isInteger(goal)||goal<1||goal>2000)return alert('Choose a target between 1 and 2,000 minutes');preserveTrainingRotation();state.zone2Goal=goal;if(save()){$('zoneFeedback').textContent='✓ Zone 2 target saved';renderZone2();$('zoneGoalDetails').open=false}};
+$('cardioDate').onchange=()=>{renderZone2();$('zoneFeedback').textContent=''};
 
 ['activitySteps','activityCalories'].forEach(id=>$(id).oninput=updateActivityMeters);
 $('saveActivity').onclick=()=>{
@@ -2095,7 +2119,7 @@ $('saveActivity').onclick=()=>{
  if(save()){renderActivity();renderDaily();render()}
 };
 $('editActivityGoals').onclick=()=>{$('activityGoalDetails').open=!$('activityGoalDetails').open;if($('activityGoalDetails').open)$('activityStepsGoal').focus()};
-$('editZoneGoal').onclick=()=>{$('zoneGoalDetails').open=!$('zoneGoalDetails').open;if($('zoneGoalDetails').open)$('zoneGoalInput').focus()};
+
 function saveActivityGoals(){
  const steps=Number($('activityStepsGoal').value),calories=Number($('activityCaloriesGoal').value);
  if(!Number.isInteger(steps)||steps<1||steps>150000||!Number.isInteger(calories)||calories<1||calories>10000){alert('Enter positive whole-number goals');return false}
@@ -2427,6 +2451,7 @@ window.vigorCloudBridge={
    },
    couples:window.vigorCouplesSharedActive?previousCouples:(payload.couples||previousCouples)
   };
+  normalizeCardioActivity(state);
   localStorage.setItem(key,JSON.stringify(state));
   applyTheme();render();renderDaily();renderActivity();renderZone2();renderDailyVerse();
  },

@@ -17,7 +17,7 @@ A faith-based fitness transformation and discipline experience that helps indivi
 ## Core product requirements (continuity from prior conversations)
 - **Today:** default landing view, daily top priorities, **all active habits available to swipe through**, clear progress; Done and Minimum states must display a highly noticeable gold ring or equivalent confirmation.
 - **Journey / habits:** users can add/edit/delete/reorder habits they want to build or break, assign cues and minimum actions, and track consistency. After a habit is completed for the day (including Minimum), move it below unfinished habits. Never Miss Twice recovery and attainable fallback actions.
-- **Fitness:** all Zone 2 minutes and all workout session logs belong in Fitness, not scattered across other sections. Edit planned workouts, log sessions, follow exercise and 8-day rotation plans. Support future optional 7-day rotation. Zone 2 goal: 150 minutes per 8-day rotation as a configurable default.
+- **Fitness:** all cardio minutes and all workout session logs belong in Fitness, not scattered across other sections. Edit planned workouts, log sessions, follow exercise and 8-day rotation plans. Support future optional 7-day rotation. Cardio goal: at least 30 minutes every day, any intensity. Multiple sessions count toward the same day; extra minutes do not transfer to other days. Keep existing minute logs under their original storage key.
 - **Nutrition:** practical system to reduce junk food and sugar, food plan, simple minimum commitments, next-meal reset, supportive progress without shame.
 - **Growth:** measure weight and waist once per rotation, display trajectory, 10 attainable weight milestones, progress rewards and history.
 - **Discipline / Atomic Habits:** make cues obvious, action attractive and easy, reward visible; show identity-based progress, daily preparation, consistency and Never Miss Twice interventions.
@@ -44,7 +44,7 @@ A faith-based fitness transformation and discipline experience that helps indivi
 - [ ] Validate Home Screen installation, service-worker caching/version updates, input save states and accessibility.
 
 ### P1: complete connected experience
-- [ ] Ensure all Zone 2 entries and workout logs have one clear canonical home in Fitness; Today may link to the Fitness workflow.
+- [ ] Ensure all cardio entries and workout logs have one clear canonical home in Fitness; Today may link to the Fitness workflow.
 - [ ] Audit all editable habits and workouts for save/cancel/delete/reorder across devices.
 - [ ] Improve completed-habit visibility, zero-state onboarding, notification labels and responsive navigation.
 - [ ] Validate rotation calculations, milestones and Never Miss Twice rules around shift changes, time zones and missed days.
