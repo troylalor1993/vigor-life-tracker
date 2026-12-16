@@ -10,7 +10,7 @@
  const fitness=document.createElement('section');fitness.className='vigor-screen';fitness.id='vigorFitnessScreen';fitness.setAttribute('aria-label','Fitness');
  main.append(journey,fitness);
  // Move the ORIGINAL collapsible sections, not their inner controls.
- // Otherwise empty "Zone 2 minutes" and "All workouts & session logs" shells
+ // Otherwise empty "Cardio minutes" and "All workouts & session logs" shells
  // remain behind on Today. Retaining the elements also retains every event listener.
  const journeyContent=document.createElement('div');
  journey.append(journeyContent);
@@ -82,19 +82,19 @@
  }
  function renderFitness(data,day){
   const schedule=window.vigorCloudBridge.getTrainingSchedule(day);
-  const planned=schedule.some(entry=>entry.workouts.length||entry.minutes);
+  const planned=schedule.some(entry=>entry.workouts.length);
   const editor=$('trainingRoutineEditor');
   const editLabel=planned?'Edit workout plan':'Set up my workouts';
   fitnessContent.innerHTML=`<div class="vigor-screen-header"><h2>Fitness</h2></div>
     <section class="vigor-summary" aria-labelledby="fitnessPlanHeading">
       <div class="row"><h3 id="fitnessPlanHeading">My workout plan</h3>
       <button type="button" id="fitnessEditPlan" class="secondary">${editLabel}</button></div>
-      ${planned?`<ul class="fitness-plan-list">${schedule.map(entry=>{
+      ${`<ul class="fitness-plan-list">${schedule.map(entry=>{
         const tasks=entry.workouts.map(([,label])=>escape(label));
-        if(entry.minutes)tasks.push('Easy cardio (Zone 2) · '+entry.minutes+' min');
+        tasks.push('Cardio · 30 min minimum');
         return '<li'+(entry.date===day?' aria-current="date"':'')+'><strong>'+escape(entry.label)+
           (entry.date===day?' · Today':'')+'</strong>'+(tasks.length?'<ul><li>'+tasks.join('</li><li>')+'</li></ul>':'<span>Rest day</span>')+'</li>';
-      }).join('')}</ul>`:'<p>Add workouts and the days you want to do them.</p>'}
+      }).join('')}</ul>`}
     </section>`;
   const names=new Map((data.activities||[]).map(workout=>[workout.id,workout.name]));
   const sessions=(data.completions||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
