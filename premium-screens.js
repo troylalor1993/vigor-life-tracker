@@ -19,8 +19,6 @@
  const fitnessContent=document.createElement('div');
  fitnessContent.className='vigor-fitness-content';
  const zone2Movement=$('zone2');
- const resistanceMovement=$('resistanceTraining');
- const resistanceSection=resistanceMovement?.closest('details.compact-details');
  const training=$('training');
  const zoneSection=zone2Movement?.closest('details.compact-details');
  const trainingSection=training?.closest('details.compact-details');
@@ -35,7 +33,6 @@
    fitness.append(zoneSection);
    zoneSection.open=true;
  }else if(zone2Movement)fitness.append(zone2Movement);
- if(resistanceSection){fitness.append(resistanceSection);resistanceSection.open=true;}else if(resistanceMovement)fitness.append(resistanceMovement);
  if(trainingSection){
    fitness.append(trainingSection);
    trainingSection.open=false;
@@ -91,10 +88,10 @@
   fitnessContent.innerHTML=`<div class="vigor-screen-header"><h2>Fitness</h2></div>
     <section class="vigor-summary" aria-labelledby="fitnessPlanHeading">
       <div class="row"><h3 id="fitnessPlanHeading">My workout plan</h3>
-      <button type="button" id="fitnessEditPlan" class="secondary">${editLabel}</button></div>
+      <button type="button" id="fitnessEditPlan" class="secondary">${editLabel}</button></div><p class="subtle">Resistance training: 30 minutes minimum daily · check off your scheduled workout when finished.</p>
       ${`<ul class="fitness-plan-list">${schedule.map(entry=>{
         const tasks=entry.workouts.map(([,label])=>escape(label));
-        tasks.push('Cardio · 30 min minimum','Resistance training · 30 min minimum');
+        tasks.push('Cardio · 30 min minimum');
         return '<li'+(entry.date===day?' aria-current="date"':'')+'><strong>'+escape(entry.label)+
           (entry.date===day?' · Today':'')+'</strong>'+(tasks.length?'<ul><li>'+tasks.join('</li><li>')+'</li></ul>':'<span>Rest day</span>')+'</li>';
       }).join('')}</ul>`}
