@@ -15,8 +15,9 @@ data.resistanceLogs.push({id:'r1',date:'2026-12-18',minutes:10},{id:'r2',date:'2
 assert.equal(cardioProgress(data.resistanceLogs,'2026-12-18').complete,true);assert.equal(cardioProgress(data.resistanceLogs,'2026-12-20').remaining,30);assert.equal(cardioProgress(data.resistanceLogs.slice(1),'2026-12-18').remaining,10);
 const ctx={window:{},document:{getElementById:()=>null}};vm.runInNewContext(fs.readFileSync('rotation-recap.js','utf8'),ctx);
 const summary=ctx.window.VigorRotationReview.trainingSummary(data,'2026-12-16',8);
-const row=summary.rows.find(r=>r[0].startsWith('Resistance training'));assert.equal(row[1],2);assert.equal(row[2],6);assert.equal(row[3],'days');
+assert.equal(summary.rows.some(r=>r[0].startsWith('Resistance training')),false);
 assert.equal(ctx.window.VigorRotationReview.trainingSummary(data,'2026-12-01',8).rows.some(r=>r[0].startsWith('Resistance training')),false);
 new vm.Script(fs.readFileSync('premium-screens.js','utf8'));
-for(const id of ['resistanceDate','resistanceTraining','resistanceMeter','todayResistanceForm','todayResistanceTotal','resistanceLog'])assert.equal(html.split('id="'+id+'"').length,2);
-console.log('Resistance regression checks passed: rotation, backup, independent logs, daily goal, reset, recap and syntax.');
+for(const id of ['resistanceDate','resistanceTraining','resistanceMeter','todayResistanceForm','todayResistanceTotal','resistanceLog'])assert.equal(html.split('id="'+id+'"').length,1);
+assert.ok(html.includes('Resistance training: 30 minutes minimum'));assert.ok(html.includes('todayTrainingTasks'));assert.ok(html.includes('todayTrainingZoneMinutes'));
+console.log('Resistance regression checks passed: rotation, backup, preserved legacy logs, no separate minutes tracker, cardio and syntax.');
