@@ -431,6 +431,11 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <button type="submit" class="secondary">Log minutes</button>
 </form>
 </section>
+<section class="today-training-zone2" aria-labelledby="todayResistanceHeading">
+<div class="today-training-header"><h3 id="todayResistanceHeading">Resistance training</h3><span id="todayResistanceTotal" class="subtle" aria-live="polite"></span></div>
+<p class="subtle" id="todayResistanceStatus" role="status">30 minutes minimum daily · any intensity</p><div class="zone-meter" role="progressbar" aria-label="Today’s resistance training minutes" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="todayResistanceMeter"><div id="todayResistanceBar"></div></div>
+<form id="todayResistanceForm" class="zone-form"><label for="todayResistanceMinutes">Minutes completed<input id="todayResistanceMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" required></label><button type="submit" class="secondary">Log minutes</button></form>
+</section>
 <div id="todayRoutineHome"><details id="trainingRoutineEditor">
 <summary>Edit workout plan</summary>
 <form id="trainingRoutineForm">
@@ -442,7 +447,7 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <div id="trainingRoutineActivities"></div>
 <button type="button" class="secondary" id="addTrainingWorkout">Add workout</button>
 </fieldset>
-<p class="subtle">Cardio is automatically scheduled every day: 30 minutes minimum, any intensity.</p>
+<p class="subtle">Cardio and resistance training: 30 minutes minimum each day, any intensity.</p>
 <input id="trainingRoutineZone" type="hidden">
 <button type="submit" class="primary">Save workout plan</button>
 <p class="subtle" id="trainingRoutineFeedback" role="status"></p>
@@ -455,6 +460,12 @@ details.compact-details>.card{border:none;border-top:1px solid var(--border);bor
 <p class="subtle">Any intensity counts. Add each session’s minutes toward your 30-minute daily minimum.</p>
 <label for="cardioDate">Date<input id="cardioDate" type="date"></label>
 <div id="zoneCycle" class="subtle"></div><div class="zone-total"><span id="zoneTotal">0</span> <small>/ <span id="zoneGoalLabel">30</span> minutes</small></div><div class="zone-meter" role="progressbar" aria-label="Cardio minutes on selected date" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="zoneMeter"><div id="zoneBar"></div></div><div class="zone-remaining" id="zoneRemaining">30 minutes remaining</div><div class="zone-form"><label for="zoneMinutes">Minutes completed<input id="zoneMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 30"></label><button type="button" class="primary" id="addZoneMinutes">Add minutes</button></div><div id="zoneFeedback" class="subtle" aria-live="polite"></div><p id="cardioRotationSummary" class="subtle"></p><div class="zone-log" id="zoneLog"></div></section>
+<section class="zone-card" id="resistanceTraining"><div class="zone-heading"><h2>Resistance training</h2><span class="tag">Daily minimum</span></div>
+<p class="subtle">Log time spent on resistance training, at any intensity. Sessions add up toward 30 minutes each day.</p>
+<label for="resistanceDate">Date<input id="resistanceDate" type="date"></label><div id="resistanceDay" class="subtle"></div>
+<div class="zone-total"><span id="resistanceTotal">0</span> <small>/ 30 minutes</small></div><div class="zone-meter" role="progressbar" aria-label="Resistance training minutes on selected date" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="resistanceMeter"><div id="resistanceBar"></div></div><div class="zone-remaining" id="resistanceRemaining">30 minutes remaining</div>
+<form id="resistanceForm" class="zone-form"><label for="resistanceMinutes">Minutes completed<input id="resistanceMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" required placeholder="e.g. 30"></label><button type="submit" class="primary">Add minutes</button></form>
+<div id="resistanceFeedback" class="subtle" aria-live="polite"></div><p id="resistanceRotationSummary" class="subtle"></p><div class="zone-log" id="resistanceLog"></div></section>
 <div class="activity-card" id="activity" hidden aria-hidden="true"><div class="row"><h2>Daily Activity</h2><div class="toolbar"><button type="button" id="editActivityGoals" class="secondary tiny">Edit targets</button><span class="tag" id="activitySourceTag">Manual / Health import</span></div></div><p class="subtle">Use manual entry or import your daily Apple Health totals with iPhone Shortcuts. No Xcode required.</p><details id="healthImportInfo" class="health-import-panel"><summary>Apple Watch → Import activity</summary><p class="subtle">Run your Vigor Calorie Shortcut, copy its completed link, then import here. Only your daily totals are transferred; no bulk Health records are shared.</p>
 <div class="health-paste">
 <div class="health-import-primary">
@@ -570,6 +581,7 @@ collapsible('today',document.querySelector('#daily'),'Past habit check-ins and h
 document.querySelector('#daily').closest('details').id='habitHistoryTools';
 relocate('today',document.querySelector('#activity'));
 collapsible('today',document.querySelector('#zone2'),'Log cardio',false);
+collapsible('today',document.querySelector('#resistanceTraining'),'Log resistance training',false);
 collapsible('today',document.querySelector('#training'),'Log another workout',false);
 const habitCalendar=document.createElement('div');
 habitCalendar.className='insight-card';habitCalendar.id='habitCalendar';
@@ -785,6 +797,7 @@ state.discipline.nutrition.resets ||= {};
 state.dailyActivity ||= {};
 state.activityGoals ||= {steps:8000,calories:500};
 state.zone2Logs ||= [];
+state.resistanceLogs=Array.isArray(state.resistanceLogs)?state.resistanceLogs:[];
 state.zone2Goal ||= 150;
 state.habitLabels ||= ['Followed nutrition plan','Stretching / mobility / flexibility','Reached step target','Prioritized sleep/recovery'];
 if(!state.habitMigrationV2){
@@ -981,7 +994,7 @@ function renderProgressOverview(){
  $('progressOverviewHeading').textContent=cycleDays()===7?'This week':'These 8 days';
  const overview=$('progressOverviewStats');
  overview.replaceChildren();
- for(const [label,value] of [['Habits done',habitChecks],['Workouts logged',workouts],['Cardio',minutes+' min']]){
+ for(const [label,value] of [['Habits done',habitChecks],['Workouts logged',workouts],['Cardio',minutes+' min'],['Resistance training',(state.resistanceLogs||[]).filter(entry=>inCurrentPeriod(entry.date)).reduce((sum,entry)=>sum+Math.max(0,Number(entry.minutes)||0),0)+' min']]){
   const tile=element('div',undefined,'insight-stat');
   tile.append(element('strong',value),element('small',label));overview.append(tile);
  }
@@ -1049,7 +1062,7 @@ function cardioProgress(logs,date){
  return {minutes,remaining:Math.max(0,CARDIO_DAILY_GOAL-minutes),complete:minutes>=CARDIO_DAILY_GOAL};
 }
 function renderZone2(){
- renderTodayTraining();
+ renderTodayTraining();renderResistanceHistory();
  const selector=$('cardioDate'),current=iso(new Date());
  selector.max=current;if(!selector.value||selector.value>current)selector.value=current;
  const date=selector.value,rotationStart=cycleStartFor(date),end=endFor(rotationStart);
@@ -1069,6 +1082,27 @@ function renderZone2(){
   const row=element('div',undefined,'zone-log-row'),label=element('span',x.date+' · '+x.minutes+' min'),remove=element('button','Undo','secondary tiny');
   remove.onclick=()=>{if(removeZoneLog(x.id))$('zoneFeedback').textContent='✓ Entry removed'};
   row.append(label,remove);$('zoneLog').append(row);
+ });
+}
+function renderResistanceHistory(){
+ const selector=$('resistanceDate'),current=iso(new Date());
+ selector.max=current;if(!selector.value||selector.value>current)selector.value=current;
+ const date=selector.value,start=cycleStartFor(date),end=endFor(start);
+ const logs=state.resistanceLogs.filter(x=>x.date>=start&&x.date<=end);
+ const progress=cardioProgress(logs,date);
+ $('resistanceDay').textContent=parse(date).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ $('resistanceTotal').textContent=progress.minutes;
+ $('resistanceBar').style.width=Math.min(100,progress.minutes/30*100)+'%';
+ $('resistanceMeter').setAttribute('aria-valuenow',String(Math.min(30,progress.minutes)));
+ $('resistanceRemaining').textContent=progress.complete?'✓ Daily minimum complete'+(progress.minutes>30?' · '+(progress.minutes-30)+' extra minutes':''):progress.remaining+' minutes remaining';
+ const completed=Array.from({length:cycleDays()},(_,i)=>plus(start,i)).filter(day=>cardioProgress(logs,day).complete).length;
+ $('resistanceRotationSummary').textContent=completed+' / '+cycleDays()+' days reached 30 min · '+logs.reduce((sum,x)=>sum+Math.max(0,Number(x.minutes)||0),0)+' min logged this rotation';
+ const list=$('resistanceLog');list.replaceChildren();
+ if(!logs.length)list.append(element('div','No resistance training minutes logged this rotation.'));
+ [...logs].sort((a,b)=>b.date.localeCompare(a.date)).forEach(entry=>{
+  const row=element('div',undefined,'zone-log-row'),label=element('span',entry.date+' · '+entry.minutes+' min'),remove=element('button','Undo','secondary tiny');
+  remove.type='button';remove.onclick=()=>{const previous=state.resistanceLogs;state.resistanceLogs=previous.filter(x=>x.id!==entry.id);if(!save()){state.resistanceLogs=previous;return}renderZone2();renderProgressOverview();$('resistanceFeedback').textContent='✓ Entry removed'};
+  row.append(label,remove);list.append(row);
  });
 }
 function activityFor(date){return state.dailyActivity[date]||{}}
@@ -1637,26 +1671,31 @@ const previousTrainingPlan = [
  {workouts:[['athletic','Hybrid Athletic + Police Prep','Athletic performance','Shuttles last']]},
  {workouts:[['D','Full Body D']], minutes:30}
 ];
-const intervalWorkout=['interval','Interval Conditioning'];
 const shiftTrainingPlan=[
- previousTrainingPlan[0],
- previousTrainingPlan[1],
- {workouts:[...previousTrainingPlan[2].workouts,intervalWorkout],minutes:0},
- {workouts:[['insanity-max-30','Insanity Max:30']],minutes:0},
- previousTrainingPlan[4],
- previousTrainingPlan[5],
- {workouts:[...previousTrainingPlan[6].workouts,intervalWorkout],minutes:0},
- previousTrainingPlan[7]
+ {workouts:[['arms','Arms']],minutes:30},
+ {workouts:[['A','Full Body A']],minutes:30},
+ {workouts:[['B','Full Body B']],minutes:30},
+ {workouts:[['core','Core']],minutes:30},
+ {workouts:[['kettlebell','Kettlebells']],minutes:30},
+ {workouts:[['C','Full Body C']],minutes:30},
+ {workouts:[['athletic','Police PREP/PIN','Athletic performance']],minutes:30},
+ {workouts:[['D','Full Body D']],minutes:30}
 ];
-
+// One-time schedule update; retain the previous schedule and every completion record.
+function applyResistanceRoutine(data,date){
+ if(!Array.isArray(data.resistanceLogs))data.resistanceLogs=[];
+ if(!data.resistanceTrackingStarted)data.resistanceTrackingStarted=date;
+ if(data.resistanceRoutineV1)return;
+ const existing=data.trainingPlans?.[8];
+ if(existing)data.previousEightDayPlanV1=JSON.parse(JSON.stringify(existing));
+ else if((data.completions||[]).some(entry=>typeof entry.id==='string'&&entry.id.startsWith('daily-training-')))data.previousEightDayPlanV1=JSON.parse(JSON.stringify({...previousTrainingPlan}));
+ data.trainingPlans={...(data.trainingPlans||{}),8:JSON.parse(JSON.stringify({...shiftTrainingPlan}))};
+ data.resistanceRoutineV1=true;
+}
 function personalTrainingPlans(){
- if(!state.trainingPlans){
-  const usedPreviousPlan=state.completions.some(entry=>typeof entry.id==='string'&&entry.id.startsWith('daily-training-'))||
-   state.zone2Logs.some(entry=>typeof entry.id==='string'&&entry.id.startsWith('daily-training-zone2-'));
-  if(usedPreviousPlan)state.trainingPlans={8:{...previousTrainingPlan}};
- }
  return state.trainingPlans||{};
 }
+applyResistanceRoutine(state,today);
 
 const emptyTrainingDay={workouts:[],minutes:0};
 const trainingDay=(length,index)=>personalTrainingPlans()[length]?.[index]||emptyTrainingDay;
@@ -1860,6 +1899,14 @@ function renderTodayTraining(){
  $('todayCardioStatus').textContent=cardio.complete?'✓ Daily minimum complete · all intensity zones count':cardio.remaining+' minutes remaining · all intensity zones count';
  $('todayCardioMeter').setAttribute('aria-valuenow',String(Math.min(CARDIO_DAILY_GOAL,cardio.minutes)));
  $('todayCardioBar').style.width=Math.min(100,cardio.minutes/CARDIO_DAILY_GOAL*100)+'%';
+ const resistanceForm=$('todayResistanceForm'),resistanceInput=$('todayResistanceMinutes');
+ if(resistanceForm.dataset.date!==date)resistanceInput.value='';
+ resistanceForm.dataset.date=date;
+ const resistance=cardioProgress(state.resistanceLogs,date);
+ $('todayResistanceTotal').textContent=resistance.minutes+' / 30 min';
+ $('todayResistanceStatus').textContent=resistance.complete?'✓ Daily minimum complete · any intensity':resistance.remaining+' minutes remaining · any intensity';
+ $('todayResistanceMeter').setAttribute('aria-valuenow',String(Math.min(30,resistance.minutes)));
+ $('todayResistanceBar').style.width=Math.min(100,resistance.minutes/30*100)+'%';
  const hasPlan=getTrainingSchedule().some(day=>day.workouts.length);
  $('trainingRoutineEditor').querySelector('summary').textContent=hasPlan?'Edit workout plan':'Set up my workouts';
  if(!plan.workouts.length)tasks.append(element('p',hasPlan?'No additional workouts planned.':'Add additional workouts to see them here.','subtle today-training-empty'));
@@ -2101,6 +2148,23 @@ $('addZoneMinutes').onclick=()=>{
 };
 
 $('cardioDate').onchange=()=>{renderZone2();$('zoneFeedback').textContent=''};
+function logResistanceMinutes(date,minutes){
+ if(!Number.isInteger(minutes)||minutes<1||minutes>600){alert('Enter 1–600 whole minutes');return false}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||date>iso(new Date())){alert('Select today or an earlier day');return false}
+ const previous=state.resistanceLogs;
+ state.resistanceLogs=[...previous,{id:'resistance-'+Date.now()+'-'+Math.random().toString(36).slice(2),date,minutes}];
+ if(!save()){state.resistanceLogs=previous;return false}
+ renderZone2();renderProgressOverview();
+ $('resistanceFeedback').textContent='✓ '+minutes+' minutes saved for '+date;
+ return true;
+}
+$('todayResistanceForm').onsubmit=event=>{
+ event.preventDefault();const date=event.currentTarget.dataset.date;
+ if(date!==iso(new Date())){renderTodayTraining();return}
+ const input=$('todayResistanceMinutes');if(logResistanceMinutes(date,Number(input.value)))input.value='';
+};
+$('resistanceForm').onsubmit=event=>{event.preventDefault();const input=$('resistanceMinutes');if(logResistanceMinutes($('resistanceDate').value,Number(input.value)))input.value='';};
+$('resistanceDate').onchange=()=>{renderResistanceHistory();$('resistanceFeedback').textContent=''};
 
 ['activitySteps','activityCalories'].forEach(id=>$(id).oninput=updateActivityMeters);
 $('saveActivity').onclick=()=>{
@@ -2452,6 +2516,7 @@ window.vigorCloudBridge={
    couples:window.vigorCouplesSharedActive?previousCouples:(payload.couples||previousCouples)
   };
   normalizeCardioActivity(state);
+  applyResistanceRoutine(state,iso(new Date()));
   localStorage.setItem(key,JSON.stringify(state));
   applyTheme();render();renderDaily();renderActivity();renderZone2();renderDailyVerse();
  },
